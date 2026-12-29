@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fishing day check</title>
-<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait and lure picks, places to try, the best hours, a tide chart and the reasons behind the score.">
+<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait, lure and rig picks with diagrams, fish photos for identification, places to try, the best hours, a tide chart and the reasons behind the score.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04222b);--ink:light-dark(#08303b,#e9f5f6);--soft:light-dark(#4b6a73,#a3c1c8);--line:light-dark(#c9dade,#1d4753);--field:light-dark(#fff,#0a303b);--sea:#075063;--hot:#ff5a1f;--link:light-dark(#075063,#8fdbe6)}
@@ -86,13 +86,20 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 <style>
 #mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;margin:0 0 6px;max-width:560px}#mon div{text-align:center;font-size:13px}
 #mon i{display:block;background:var(--line);border-radius:3px 3px 0 0;margin-bottom:4px}#mon .on{font-weight:600}#mon .on i{background:var(--hot)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:22px}@media(max-width:700px){.pair{grid-template-columns:1fr;gap:22px}}
+#fishF{margin:0}#fishI{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:10px}#fishF p{margin-bottom:6px}
+h3{font-size:19px;margin:0 0 6px}#rig svg{display:block;width:100%;max-width:400px;background:var(--sea);border-radius:6px;margin-bottom:10px}
+#species button{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;padding:4px 0}#species button:focus-visible{outline:3px solid var(--hot)}
 #bait{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 18px;max-width:68ch}@media(max-width:480px){#bait{gap:8px 12px}}#bait dt{font-weight:600}#bait dd{margin:0}
 #spots div{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}#spots span{flex:1}#spots button{width:auto}
 </style>
-<section id="tg" hidden><h2 id="tgH"></h2><p id="tgHow"></p><dl id="bait"></dl><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Baits, places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
+<section id="tg" hidden><h2 id="tgH"></h2>
+<div class="pair"><figure id="fishF"><img id="fishI" alt="" decoding="async" referrerpolicy="no-referrer"><figcaption><p><b id="fishN"></b> <i id="fishS"></i></p><p id="fishID"></p><p class="small" id="fishC"></p></figcaption></figure>
+<div><h3 id="rigH"></h3><p id="rigW"></p><div id="rig"></div><p id="rigG"></p></div></div>
+<p id="tgHow"></p><dl id="bait"></dl><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Rigs, baits, places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
 <section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">A dash means there's no weather forecast yet or not enough data to score.</p></section>
 <section><h2>What went into the score</h2><div id="factors"></div></section>
-<section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
+<section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p>Tap a fish for its photo, rig and places to try.</p><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
 
 <style>
 .two{display:grid;grid-template-columns:1fr 1fr;gap:36px}@media(max-width:700px){.two{grid-template-columns:1fr;gap:20px}}
@@ -113,7 +120,7 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 <section><h2>Your log</h2><div id="entries"></div><p class="small">Saved only in this browser. Your own trips from the same time of year feed the history score.</p>
 <div class="row"><button type="button" id="save">Back up log</button><button type="button" id="load">Restore log</button><input type="file" id="file" accept=".json" hidden></div><p class="small" id="logmsg" role="status"></p></section>
 </div></div></main>
-<footer class="wrap small" style="padding-bottom:40px"><p>This score is a planning aid, not a safety clearance. Before you run offshore, check the National Weather Service marine forecast and your own boat's limits. Sources: NOAA tide predictions, National Weather Service alerts, Open-Meteo weather and waves. Sun and moon times are calculated in the app.</p></footer>
+<footer class="wrap small" style="padding-bottom:40px"><p>This score is a planning aid, not a safety clearance. Before you run offshore, check the National Weather Service marine forecast and your own boat's limits. Sources: NOAA tide predictions, National Weather Service alerts, Open-Meteo weather and waves. Fish images from Wikimedia Commons. Sun and moon times are calculated in the app.</p></footer>
 
 <script>
 {
@@ -285,6 +292,111 @@ Redear sunfish|Small pieces of Gulp! worm
 Yellow perch|Gulp! minnow or small pieces of Gulp! worm
 Walleye|Gulp! minnow or leech on a jig head
 Rainbow trout|PowerBait dough or floating eggs`.split('\n').map(x=>x.split('|')));
+/* Fish photos (Wikimedia Commons), ID marks, rigs by type of fishing (first letter, * = any) and tackle:
+   fish | photo path (+ = large original) | photographer | license | scientific name | ID marks | rigs | tackle */
+const INFO=Object.fromEntries(`Redfish|+1/1d/Redfish_or_Red_drum.webp|NOAA|Public domain|Sciaenops ocellatus|Coppery body with one or more black spots near the tail. No chin whiskers, unlike black drum.|b:find,p:find,i:cork|3/0 to 5/0 circle hook, 25 to 30 lb leader
+Speckled trout|+6/6c/Spotted_seatrout_fish_cynoscion_nebulosus.jpg|Duane Raver, U.S. Fish and Wildlife Service|Public domain|Cynoscion nebulosus|Silver with round black spots on the upper body, tail and back fin. Usually two large teeth in the upper jaw.|p:cork,i:cork|1/0 to 3/0 hook or 1/8 to 1/4 oz jig head, 20 lb leader
+Flounder|+7/70/Paralichthys_lethostigma.jpg|NOAA SEFSC Pascagoula Laboratory, collection of Brandi Noble|Public domain|Paralichthys lethostigma|Flat, with both eyes on the left side. Southern flounder lacks the clear ringed spots of gulf and summer flounder, which can have different rules.|*:caro,i:jig|2/0 to 4/0 hook or 1/4 oz jig head, 20 lb leader
+Sheepshead|6/66/Sheepshead.jpg||Public domain|Archosargus probatocephalus|Bold vertical black bars, sharp back-fin spines and human-like front teeth. No chin whiskers, unlike young black drum.|*:knock|Size 1 to 2/0 strong short-shank hook, 20 to 30 lb leader
+Black drum|+3/36/Pogonias_cromis_-_SERC.jpg|Smithsonian Environmental Research Center|CC BY 2.0|Pogonias cromis|High back and many whiskers under the chin. Young fish have dark vertical bars.|*:find|2/0 to 5/0 circle hook, 30 lb leader
+Whiting|+c/c2/Menticirrhus_americanus.jpg|Cláudio D. Timm|CC BY 2.0|Menticirrhus americanus|Long and slim, with one short chin whisker and a mouth set low for bottom feeding.|*:pomp|Size 2 to 1/0 hook, 15 to 20 lb leader
+Pompano|+2/22/Trachinotus_carolinus_%28FDA_083%29.jpg|U.S. Food and Drug Administration|Public domain|Trachinotus carolinus|Silver with yellow on the throat, belly and tail. Small permit look similar but are deeper-bodied with longer fin tips.|*:pomp|1/0 to 2/0 circle hook, 20 to 25 lb leader
+Bluefish|+d/de/Pomatomus_saltatrix.png||Public domain|Pomatomus saltatrix|Blue-green back, forked tail and a strong jaw of sharp single-row teeth. Keep fingers clear.|*:spoon,b:find|3/0 to 5/0 hook, 40 lb or short wire leader
+Tarpon|+3/3b/Megalops_atlanticus.jpg|Citron|CC BY-SA 3.0|Megalops atlanticus|Huge silver scales, an upturned mouth and a long trailing last ray on the back fin.|*:free|6/0 to 9/0 circle hook, 60 to 80 lb leader
+Spanish mackerel|0/01/Spanish_mack_photo3_exp.jpg|NOAA|Public domain|Scomberomorus maculatus|Gold spots, a black patch on the front back fin, and a side line that curves down gently. Young kings also have spots.|*:spoon|Small spoon, 30 to 40 lb leader
+King mackerel|4/40/Scomberomorus_cavalla.png||Public domain|Scomberomorus cavalla|The side line drops sharply below the second back fin, and adults have no black patch on the front back fin.|*:sting|Size 4 treble hooks, No. 4 to 6 wire leader
+Black sea bass|9/98/Centropristis_striata.png||Public domain|Centropristis striata|Dark with pale centers on the scales. The tail often has a long top ray. Large males have a hump.|*:bot2|1/0 to 3/0 circle hook, 30 to 40 lb leader
+Wahoo|+1/16/Acanthocybium_solandri.png||Public domain|Acanthocybium solandri|Long body with vivid blue bars and a long beak-like snout. The front back fin is long and low.|*:high|Single or double 7/0 to 9/0 hooks, cable or heavy wire leader
+Mahi-mahi|+0/07/Common_Dolphinfish_Monterey_Bay.jpg|gendereuphorbia|CC0|Coryphaena hippurus|Bright green, blue and gold, with one back fin running nearly head to tail. Males have a steep, square forehead.|*:bally|5/0 to 7/0 hook, 50 to 80 lb leader
+Cobia|+3/31/Rachycentron_canadum_Robertson.jpg|D Ross Robertson|Public domain|Rachycentron canadum|Broad flat head, dark brown with a pale side stripe, and a row of short separate spines on the back.|*:free,p:jig|5/0 to 7/0 circle hook, 50 to 60 lb leader
+Blackfin tuna|+0/04/Blackfin_tuna%2C_Duane_Raver_Jr.jpg|Duane Raver|Public domain|Thunnus atlanticus|Dusky finlets along the tail with little or no bright yellow, unlike yellowfin.|*:bally,o:bally|Small feather or 4/0 to 6/0 hook, 40 to 60 lb leader
+Triggerfish|+8/83/Pez_ballesta_%28Balistes_capriscus%29%2C_Parque_natural_de_la_Arr%C3%A1bida%2C_Portugal%2C_2020-07-23%2C_DD_24.jpg|Diego Delso|CC BY-SA 4.0|Balistes capriscus|Gray, tough-skinned and flat-sided, with a small mouth and a locking spine on the back.|*:bot2|Size 1 to 2/0 strong hook, 40 lb leader
+Sailfish|+8/87/Sailfish_%28Duane_Raver%29.png|Duane Raver, U.S. Fish and Wildlife Service|Public domain|Istiophorus platypterus|A tall sail-like back fin and a long, thin bill.|*:bally|6/0 to 8/0 circle hook, 40 to 60 lb leader
+Greater amberjack|+0/0e/Seriola_dumerili_Florida.jpg|Jorge Alarcon or Daniel Benetti|Public domain|Seriola dumerili|Dark stripe from the lip through the eye and an amber side stripe. Similar jacks have different rules, so check closely.|*:free,o:vert|7/0 to 9/0 circle hook, 80 lb leader
+Vermilion snapper|+6/6d/Rhomboplites_aurorubens_%28FDA_077%29.jpg|U.S. Food and Drug Administration|Public domain|Rhomboplites aurorubens|Slim and red with a large eye, a rounded head and thin yellow streaks below the side line. Slimmer than red snapper.|*:bot2|1/0 to 3/0 circle hook, 40 lb leader
+Red snapper|+b/b7/Red_Snapper.jpg|Geeklikepi|CC BY-SA 3.0|Lutjanus campechanus|Deep red body, red eye, pointed lower fin and a long, sloping head. Much deeper-bodied than vermilion snapper.|*:caro|5/0 to 7/0 circle hook, 60 lb leader
+Gag grouper|+e/eb/GAG_GROUPER.png|NOAA|Public domain|Mycteroperca microlepis|Gray with dark worm-like or kiss-shaped marks. Often confused with black grouper, which has boxy blotches.|*:caro|7/0 to 9/0 circle hook, 80 lb leader
+Snook|+5/55/Centropomus.jpg|Matthew Hoelscher|CC BY-SA 2.0|Centropomus undecimalis|A bold black side line running into the tail, a sloping head and a jutting lower jaw.|*:free|2/0 to 5/0 circle hook, 30 to 40 lb leader
+Permit|+6/69/Trachinotus_falcatus.jpg|Brian Gratwicke|CC BY 3.0|Trachinotus falcatus|Deep silver body with a yellow-orange belly patch and long, dark back and lower fin tips. Often much larger than pompano.|*:free|1/0 to 3/0 circle hook, 20 to 30 lb leader
+Bonefish|+8/84/Bonefish_Albula_vulpes.jpg|Brian Gratwicke|CC BY 2.0|Albula vulpes|Slim and silver, with a pointed snout that overhangs the mouth.|*:jig|1/0 hook or 1/8 oz jig, 12 to 15 lb leader
+Jack crevalle|+8/80/Atlantic_Crevalle_Jack%2C_Gulf_State_Park%2C_Gulf_Shores%2C_AL%2C_US_imported_from_iNaturalist_photo_122719283.jpg|Farren Dell Rossman|CC BY 4.0|Caranx hippos|Blunt head, yellow lower fins and tail, and a black spot on the gill cover.|*:spoon|Strong plug or spoon, 40 lb leader
+Mangrove snapper|+6/6b/Grey_snapper_-_Lutjanus_griseus.jpg|Clinton and Charles Robertson|CC BY 2.0|Lutjanus griseus|Gray to reddish-brown with two large front teeth. Often shows a dark stripe through the eye.|*:knock|1/0 to 3/0 circle hook, 20 to 30 lb leader
+Yellowtail snapper|+e/ea/Pargo_canan%C3%A9_%28Ocyurus_chrysurus%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_119.jpg|Diego Delso|CC BY-SA 4.0|Ocyurus chrysurus|A yellow stripe from the snout to a deeply forked yellow tail.|*:free|Size 2 to 1/0 hook, 12 to 20 lb leader
+Red grouper|+0/0d/Epinephelus_morio_in_Madagascar_Reef.jpg|Simões, Zarco Perello and Moreno Mendoza|CC BY 4.0|Epinephelus morio|Reddish-brown with pale blotches and a smooth, unnotched back fin. The second spine is the longest.|*:caro|6/0 to 8/0 circle hook, 60 to 80 lb leader
+Striped bass|+7/74/Morone_saxatilis_SI2.jpg|D Ross Robertson|Public domain|Morone saxatilis|Silver with seven or eight dark, mostly unbroken side stripes.|*:find,l:free,i:jig|4/0 to 8/0 circle hook, 30 to 50 lb leader
+Fluke|+f/ff/Paralichthys-dentatus-1024x576.webp|Arturodomiao|CC BY-SA 4.0|Paralichthys dentatus|Flat, eyes on the left side, usually with five clear ringed spots toward the tail.|*:caro|2/0 to 5/0 hook, 20 to 30 lb leader
+Tautog|+0/0c/Tautog_%28Tautoga_onitis%29%2C_United_States_imported_from_iNaturalist_photo_442131359.jpg||CC0|Tautoga onitis|Dark and stocky, with thick lips and strong front teeth.|*:knock|1/0 to 4/0 strong hook, 30 to 50 lb leader
+Scup|+7/7b/Stenotomus_chrysops_%28S0568%29_%2812592129064%29.jpg|Smithsonian Environmental Research Center|CC BY 2.0|Stenotomus chrysops|Small, silver and deep-bodied, with a spiny back fin.|*:bot2|Size 2 to 4 hook, 15 to 20 lb leader
+Weakfish|+1/1a/Cynot_u3.jpg|NOAA NMFS Mississippi Laboratory|CC BY 3.0|Cynoscion regalis|Silver-green with many tiny dark specks in slanting lines. The spots are smaller than on speckled trout.|*:jig|1/4 to 1/2 oz jig head, 20 lb leader
+Bluefin tuna|+1/18/Bluefin-big.jpg||Public domain|Thunnus thynnus|Very deep body and short side fins that don't reach the second back fin.|*:free|Heavy circle hook and leader sized to the fish
+Yellowfin tuna|+3/39/Thunnus_albacares_-_Almcglashan_-_207078977.jpeg|Almcglashan|CC BY-SA 4.0|Thunnus albacares|Bright yellow finlets, and long yellow back and lower fins on larger fish.|*:bally|7/0 to 9/0 hook, 80 to 130 lb leader
+Surfperch|+d/d3/Barred_Surfperch.jpg|SFOfishing|CC BY-SA 4.0|Amphistichus argenteus|The photo shows a barred surfperch, with brassy bars on a silver body. Other surfperch look different.|*:caro|Size 2 to 6 hook, 6 to 10 lb leader
+Halibut|+d/db/Halibut_300.jpg||Public domain|Paralichthys californicus|Flat with a large, toothy mouth. Eyes can be on either side.|*:caro|2/0 to 4/0 hook, 15 to 25 lb leader
+Mackerel|3/3e/Scomber_japonicus.png||Public domain|Scomber japonicus|Wavy dark lines on a green-blue back, with fainter spots below.|*:sabiki|Small multi-hook rig, 10 to 15 lb main line
+Rockfish|+5/57/Sebastes_ruberrimus_1.jpg|V. O'Connell, Alaska Department of Fish and Game|Public domain|Sebastes species|There are many rockfish species, and some are protected. The photo shows a yelloweye rockfish. Use your state's ID guide.|*:bot2|2/0 to 4/0 hook, 30 to 40 lb leader
+Lingcod|7/75/Ophiodon_elongatus.png||Public domain|Ophiodon elongatus|Long, mottled body with a big head and large sharp teeth.|*:vert|Heavy jig, 40 to 60 lb leader
+Yellowtail|+1/19/Yellowtail_amberjack.jpg|Brian Gratwicke|CC BY 2.0|Seriola lalandi|Yellow side stripe and yellow tail on a blue-green and silver body.|*:free|1/0 to 4/0 hook, 30 to 50 lb leader
+Salmon|+d/d8/Chinook_Salmon_Adult_Male.jpg|A. Hoen and Co.|Public domain|Oncorhynchus tshawytscha|The photo shows a Chinook in spawning colors. In the ocean they are silver, with spots on both halves of the tail and black gums.|*:flash|Check local rules, which often require barbless hooks
+Sand bass|+5/50/P_nebulifer.jpg|NickW557|CC BY-SA 4.0|Paralabrax nebulifer|Gray-green with dark, blurry bars. The third back-fin spine is the longest.|*:caro|1/0 to 3/0 hook, 12 to 20 lb leader
+Largemouth bass|+f/fb/Largemouth_Bass_%28Micropterus_salmoides%29_June_2023_%28cropped%29.jpg|USFWS Mountain Prairie|Public domain|Micropterus salmoides|Dark side stripe, and the jaw reaches past the back of the eye.|*:texas|3/0 to 5/0 offset worm hook, 12 to 20 lb line
+Smallmouth bass|+f/f3/Smallmouth_Bass_%2849561724026%29.jpg|USFWS Mountain Prairie|Public domain|Micropterus dolomieu|Bronze with vertical bars. The jaw stops about below the eye.|*:drop|Size 2 to 1/0 hook, 6 to 10 lb leader
+Spotted bass|+e/e7/Micropterus_punctulatus.jpg||Public domain|Micropterus punctulatus|Like a largemouth, but with rows of small spots low on the sides and a smaller jaw.|*:drop|Size 1 to 1/0 hook, 6 to 10 lb leader
+Black crappie|+3/38/Black_crappie.jpg|U.S. Fish and Wildlife Service|Public domain|Pomoxis nigromaculatus|Silver with scattered black speckles and seven or eight back-fin spines.|*:float|Size 4 to 6 hook or 1/32 to 1/16 oz jig, 4 to 6 lb line
+Crappie|+3/38/Black_crappie.jpg|U.S. Fish and Wildlife Service|Public domain|Pomoxis species|Silver and deep-bodied. Black crappie, shown here, has scattered speckles. White crappie has faint vertical bars.|*:float|Size 4 to 6 hook or 1/32 to 1/16 oz jig, 4 to 6 lb line
+Bluegill|+d/d4/Bluegill_%28cropped%29.jpg|Paleo1954|CC BY-SA 4.0|Lepomis macrochirus|Solid dark ear flap and a dark smudge at the back of the back fin.|*:float|Size 8 to 10 hook, 2 to 6 lb line
+Redear sunfish|+5/51/Redear_Sunfish_%28Lepomis_microlophus%29_black_background.jpg|USFWS Mountain Prairie|Public domain|Lepomis microlophus|Dark ear flap with a red or orange edge. Also called shellcracker.|*:float|Size 6 to 8 hook, 4 to 6 lb line
+Channel catfish|+3/38/Channel_Catfish_%28Ictalurus_punctatus%29_white_background.jpg|USFWS Mountain Prairie|Public domain|Ictalurus punctatus|Whiskers, a forked tail and often small dark spots. The lower fin has a rounded edge.|*:find|1/0 to 4/0 circle hook, 15 to 20 lb leader
+Blue catfish|+7/73/Blue_Catfish_%28Ictalurus_furcatus%29_%2853011311615%29.jpg|USFWS Mountain Prairie|Public domain|Ictalurus furcatus|Whiskers and a deeply forked tail, usually without spots. The lower fin is long with a straight edge.|*:find|5/0 to 8/0 circle hook, 30 to 50 lb leader
+Bowfin|+2/22/Amia_calva.png|Zachary Randall|CC BY 3.0|Amia calva|Long back fin and rounded tail. Often has a dark spot at the base of the tail.|*:texas|3/0 to 4/0 hook, 30 lb leader
+Chain pickerel|d/d9/Pickerel.jpg||Public domain|Esox niger|Slim and green with a dark chain pattern and a duck-like snout.|*:spoon|Spoon or spinner, 20 to 30 lb leader
+White bass|+b/b1/White_Bass_%28Morone_chrysops%29.jpg|USFWS Mountain Prairie|Public domain|Morone chrysops|Silver with thin dark stripes that are often faint. Deeper-bodied than a striped bass.|*:jig|1/8 oz jig, 6 to 8 lb line
+Walleye|+4/41/Walleye_%28Sander_vitreus%29_%281%29.jpg|USFWS Mountain Prairie|Public domain|Sander vitreus|Large glassy eyes, sharp teeth and a white tip on the lower tail.|*:jig|1/8 to 3/8 oz jig head, 6 to 10 lb line
+Northern pike|+9/93/Esox_lucius_ZOO_1.jpg|Jik jik|CC BY-SA 3.0|Esox lucius|Long and green with rows of light, bean-shaped spots and sharp teeth.|*:spoon|Large spoon, wire leader
+Yellow perch|+c/c7/Yellow_Perch_%28Perca_flavescens%29_%28cropped%29.jpg|USFWS Mountain Prairie|Public domain|Perca flavescens|Yellow with six to eight dark vertical bars.|*:float|Size 6 to 8 hook, 4 to 6 lb line
+Lake trout|+b/ba/Lake_trout_fishes_salvelinus_namaycush.jpg|Timothy Knepp, U.S. Fish and Wildlife Service|Public domain|Salvelinus namaycush|Pale spots on a darker body, with a deeply forked tail.|*:vert|Spoon or tube jig, 10 to 15 lb leader
+Rainbow trout|+c/c1/Close_up_of_rainbow_trout_fish_underwater_oncorhynchus_mykiss.jpg|Eric Engbretson, U.S. Fish and Wildlife Service|Public domain|Oncorhynchus mykiss|Pink side stripe with small black spots on the body and tail.|*:float|Size 8 to 12 hook, 4 to 6 lb line`.split('\n').map(x=>x.split('|')).map(x=>[x[0],{img:x[1],by:x[2],lic:x[3],sci:x[4],id:x[5],rig:Object.fromEntries(x[6].split(',').map(y=>y.split(':'))),gear:x[7]}]));
+/* Rigs, drawn top to bottom: name, when to use it, [part, label] */
+const RIGS={
+pomp:['Two-hook pompano rig','Keeps two small baits just off the sand where whiting and pompano feed.',[['swivel','Swivel to main line'],['side','Hook on a short dropper, with a small float or bead'],['side','Second hook, 12 to 18 inches below'],['pyramid','Pyramid or sputnik sinker, 2 to 4 oz, to grip the sand']]],
+find:['Fish-finder rig','The sinker slides, so the fish can take the bait without feeling the weight.',[['slide','Sinker on a slider that moves on the main line'],['bead','Bead to protect the knot'],['swivel','Swivel'],['hook','Circle hook on an 18 to 30 inch leader']]],
+caro:['Carolina rig','Keeps a live or cut bait near the bottom and moving naturally.',[['egg','Egg sinker, just heavy enough to reach bottom'],['bead','Bead to protect the knot'],['swivel','Swivel'],['hook','Hook on an 18 to 36 inch leader']]],
+knock:['Knocker rig','The weight sits against the hook, so there is less line to snag around pilings and rocks.',[['swivel','Swivel'],['leader','12 to 24 inches of leader'],['egg','Small egg sinker that slides down to the hook'],['hook','Short, strong hook']]],
+cork:['Popping cork rig','Pop it, pause, and let the bait sink. The noise draws fish in shallow water.',[['cork','Popping cork'],['leader','18 to 30 inches of leader, set to keep bait above the grass'],['hook','Hook or light jig head with shrimp']]],
+jig:['Jig head','Hop or drag it slowly near the bottom with the current.',[['leader','18 to 24 inches of leader tied to main line'],['jig','Jig head with a soft plastic or bait']]],
+free:['Free-line live bait rig','No weight, so the live bait swims naturally. Add a small split shot in strong current.',[['swivel','Swivel'],['leader','2 to 4 feet of leader'],['hook','Circle hook, bait hooked lightly']]],
+sting:['King mackerel stinger rig','The second hook catches fish that bite behind the bait. Slow-troll it.',[['swivel','Swivel'],['wire','Wire leader, 2 to 3 feet'],['hook','Front hook through the bait\u2019s nose'],['treble','Trailing treble hook near the tail']]],
+bally:['Trolled ballyhoo rig','Pull it behind the boat at about 5 to 8 knots, or slower without a skirt.',[['swivel','Snap swivel'],['leader','6 to 15 feet of leader'],['skirt','Skirt or feather over the bait\u2019s head'],['hook','Rigged ballyhoo on a long-shank or circle hook']]],
+high:['High-speed wahoo rig','Troll along the ledge at roughly 12 to 18 knots.',[['trol','Trolling sinker, 16 to 48 oz'],['leader','20 to 30 feet of heavy shock leader'],['skirt','Weighted, bullet-shaped skirted lure'],['wire','Cable or heavy wire'],['hook','Strong single or double hooks']]],
+bot2:['Two-hook bottom rig','Drops two baits straight down over reefs and wrecks. Also called a chicken rig.',[['swivel','Swivel to main line'],['side','Hook on a short dropper loop'],['side','Second hook, 12 to 18 inches below'],['bank','Bank sinker, heavy enough to hold bottom']]],
+float:['Float rig','Set the float so the bait hangs just above the fish.',[['cork','Small float or slip bobber'],['shot','Small split shot'],['hook','Small hook or light jig']]],
+texas:['Texas rig','The hook point is buried in the worm, so it slides through grass and brush.',[['bullet','Bullet weight, 1/8 to 1/2 oz'],['worm','Plastic worm on an offset hook, point tucked in']]],
+drop:['Drop-shot rig','Holds a small bait off the bottom in one spot. Shake it gently.',[['side','Hook tied into the line'],['leader','8 to 18 inches of line below the hook'],['bank','Drop-shot weight']]],
+vert:['Vertical jig','Drop to the bottom, then work it up with short, sharp lifts.',[['swivel','Swivel'],['leader','3 to 6 feet of leader'],['metal','Metal jig'],['hook','Assist hook or single hook']]],
+spoon:['Casting spoon or plug','Cast past the bait or weeds and bring it back fast and steady.',[['swivel','Small swivel to stop line twist'],['leader','2 to 3 feet of leader, wire for toothy fish'],['metal','Spoon or plug'],['treble','Hook']]],
+sabiki:['Multi-hook bait rig','Drop it through the school and lift gently.',[['swivel','Swivel'],['side','Small feathered hooks on short droppers'],['side','More hooks, evenly spaced'],['side','Last hook'],['bank','Small sinker']]],
+flash:['Flasher and spoon','Troll slowly at the depth where you mark fish.',[['swivel','Swivel, below a downrigger or diver'],['metal','Flasher'],['leader','2 to 5 feet of leader'],['skirt','Spoon, hoochie or rigged herring'],['hook','Hook, barbless where required']]]};
+function rigSVG(k){const p=RIGS[k][2],X=62,gap=62,top=34,H=top+gap*p.length+18,m='#c9d3d6',L=(a,b,c='#fff',w=2)=>`<path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="${w}"/>`;
+ const hook=(x,y)=>`<circle cx="${x}" cy="${y-14}" r="3.5" fill="none" stroke="${m}" stroke-width="2.5"/><path d="M${x} ${y-10}V${y+6}a9 9 0 0 1-18 0v-5l-4 5" fill="none" stroke="${m}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const D={swivel:y=>`<circle cx="${X}" cy="${y-8}" r="5" fill="#075063" stroke="${m}" stroke-width="2.5"/><circle cx="${X}" cy="${y+8}" r="5" fill="#075063" stroke="${m}" stroke-width="2.5"/><rect x="${X-4}" y="${y-5}" width="8" height="10" rx="3" fill="${m}"/>`,
+ side:y=>`<path d="M${X} ${y-14}L${X-24} ${y-6}" stroke="#fff" stroke-width="2"/><circle cx="${X-14}" cy="${y-9}" r="4.5" fill="#ff5a1f"/>`+hook(X-26,y+8),
+ pyramid:y=>`<circle cx="${X}" cy="${y-16}" r="3.5" fill="none" stroke="${m}" stroke-width="2.5"/><path d="M${X-15} ${y-12}h30L${X} ${y+18}z" fill="${m}"/><path d="M${X} ${y-12}h15L${X} ${y+18}z" fill="#93a4a9"/>`,
+ bank:y=>`<circle cx="${X}" cy="${y-16}" r="3.5" fill="none" stroke="${m}" stroke-width="2.5"/><path d="M${X} ${y-13}c5 9 11 13 11 21a11 11 0 0 1-22 0c0-8 6-12 11-21z" fill="${m}"/>`,
+ slide:y=>`<rect x="${X-4}" y="${y-13}" width="8" height="22" rx="4" fill="#ff5a1f"/><path d="M${X-4} ${y}h-14v5" fill="none" stroke="${m}" stroke-width="2.5"/><path d="M${X-31} ${y+5}h26l-13 21z" fill="${m}"/>`,
+ egg:y=>`<ellipse cx="${X}" cy="${y}" rx="10" ry="14" fill="${m}"/><path d="M${X} ${y-14}a10 14 0 0 1 0 28z" fill="#93a4a9"/>`,
+ bead:y=>`<circle cx="${X}" cy="${y}" r="6" fill="#ff5a1f"/>`,shot:y=>`<circle cx="${X}" cy="${y}" r="6" fill="${m}"/>`,leader:()=>'',wire:()=>'',
+ hook:y=>hook(X,y),treble:y=>hook(X,y)+`<path d="M${X} ${y+6}a9 9 0 0 0 18 0v-5l4 5" fill="none" stroke="${m}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ cork:y=>`<path d="M${X-13} ${y}a13 17 0 0 1 26 0z" fill="#ff5a1f"/><path d="M${X-13} ${y}a13 17 0 0 0 26 0z" fill="#fff"/>`,
+ jig:y=>`<circle cx="${X}" cy="${y-10}" r="9" fill="${m}"/><circle cx="${X-3}" cy="${y-11}" r="2" fill="#08303b"/><path d="M${X-6} ${y-3}q-2 16 4 26q-1 6-8 10h20q-7-4-8-10q6-12 4-26z" fill="#ff5a1f"/><path d="M${X+3} ${y-2}v12a8 8 0 0 0 16 0v-6" fill="none" stroke="${m}" stroke-width="3" stroke-linecap="round"/>`,
+ skirt:y=>`<path d="M${X} ${y-18}l9 14h-18z" fill="${m}"/><path d="M${X-9} ${y-4}h18l5 26-6-5-4 7-4-7-4 7-4-7-6 5z" fill="#ff5a1f"/>`,
+ trol:y=>`<path d="M${X} ${y-22}q12 22 0 44q-12-22 0-44z" fill="${m}"/>`,
+ bullet:y=>`<path d="M${X} ${y-14}q11 12 11 26h-22q0-14 11-26z" fill="${m}"/>`,
+ worm:y=>`<path d="M${X} ${y-14}q-14 14 0 26t0 26" fill="none" stroke="#ff5a1f" stroke-width="9" stroke-linecap="round"/><path d="M${X} ${y-16}l3 8v14a7 7 0 0 1-13 2" fill="none" stroke="${m}" stroke-width="3" stroke-linecap="round"/>`,
+ metal:y=>`<path d="M${X} ${y-24}q13 24 0 46q-13-22 0-46z" fill="${m}"/><path d="M${X} ${y-24}q13 24 0 46z" fill="#ff5a1f"/>`};
+ let s=L(6,top+gap*(p.length-1)+(/side/.test(p.at(-1)[0])?20:-4)),t='';
+ p.forEach(([a,b],i)=>{const y=top+gap*i+14;if(a=='wire')s+=L(y-26,y+34,'#ffb27d',3);s+=D[a](y);
+  const w=b.split(' '),l=[''];for(const q of w){if((l.at(-1)+' '+q).length>27&&l.at(-1))l.push(q);else l[l.length-1]=(l.at(-1)+' '+q).trim()}
+  t+=l.map((q,n)=>`<text x="108" y="${y+5+(n-(l.length-1)/2)*18}">${q}</text>`).join('')});
+ return`<svg viewBox="0 0 320 ${H+(p.at(-1)[0]=='worm'?16:0)}" role="img" aria-label="${RIGS[k][0]}: ${p.map(x=>x[1]).join('; ')}"><g fill="#fff" font-size="15" font-family="Barlow,system-ui,sans-serif">${s}${t}</g></svg>`}
 /* Well-known public fishing areas: name, latitude, longitude, modes, fish. Add your own here. */
 const SPOTS=[
 ['St. Augustine Inlet and Vilano',29.915,-81.29,'bi','Redfish,Flounder,Bluefish,Black drum,Whiting,Sheepshead,Tarpon,Pompano'],
@@ -409,7 +521,11 @@ let cur=null;
 function fishList(){const l=seasonFor(S,S.date)?.list||[],w=['rare','slow','good','peak'],o=l.map(x=>`<option value="${x.n}">${x.n} (${w[x.s]})</option>`).join('');if(!l.some(x=>x.n==S.target))S.target='';
  $('target').innerHTML='<option value="">Any fish</option>'+o;$('target').value=S.target;$('l-fish').innerHTML='<option value="">Mixed or not sure</option>'+l.map(x=>`<option>${x.n}</option>`).join('');$('l-fish').value=S.target}
 function targetPanel(r){const t=r.tg;$('tg').hidden=!t;if(!t)return;const m=S.mode,h=HOW[t.n]||[''],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mo=+S.date.slice(5,7)-1,low=t.n[0].toLowerCase()+t.n.slice(1),name=/^(Spanish)/.test(t.n)?t.n:low;
- $('tgH').textContent='How to catch '+name;$('tgHow').textContent=h[0];
+ $('tgH').textContent='How to catch '+name;
+ const f=INFO[t.n],im=$('fishI'),big=f.img[0]=='+',path=f.img.replace('+',''),u=big?`https:/\/thumb.wikimedia.org/wikipedia/commons/thumb/${path}/500px-${path.split('/')[2]}`:`https:/\/upload.wikimedia.org/wikipedia/commons/${path}`;
+ if(im.dataset.n!=t.n){im.dataset.n=t.n;im.hidden=false;im.alt=t.n+' ('+f.sci+')';im.onerror=()=>{im.hidden=true};im.src=u}
+ $('fishN').textContent=t.n;$('fishS').textContent=f.sci;$('fishID').textContent=f.id;$('fishC').innerHTML=`<a href="https:/\/commons.wikimedia.org/wiki/File:${path.split('/')[2]}" target="_blank" rel="noopener">Image</a>: ${f.by?esc(f.by)+', ':''}${esc(f.lic)}, via Wikimedia Commons. Not sure what you caught? Check an official guide or release it.`;
+ const k=f.rig[m[0]]||f.rig['*']||Object.values(f.rig)[0],g=RIGS[k];$('rigH').textContent=`Best rig ${{beach:'from the beach',pier:'from the pier',inshore:'inshore',offshore:'offshore',lake:'on the lake'}[m]}: ${g[0]}`;$('rigW').textContent=g[1];$('rig').innerHTML=rigSVG(k);$('rigG').textContent='Tackle: '+f.gear+'.'+(m=='offshore'&&/bot2|caro|vert/.test(k)?' Reef fish in federal waters have hook and release-gear rules, so check them first.':'');$('tgHow').textContent=h[0];
  const bt=BAIT[t.n];$('bait').innerHTML=bt?[['Bait',bt[0]],...(PACK[t.n]?[['Ready-made',PACK[t.n]]]:[]),['Lure',bt[1]],...(m!='offshore'&&r.sst!=null&&h[1]&&r.sst<h[1]?[[S.date==iso(new Date())?'Today':'That day','The water is on the cool side for this fish, so try smaller baits and a slower presentation.']]:[])].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(''):'';
  $('mon').innerHTML=M.map((x,i)=>`<div class="${i==mo?'on':''}"><i style="height:${6+16*t.m[i]}px"></i>${x[0]}</div>`).join('');$('mon').setAttribute('aria-label',t.n+' season by month');
  const alt=r.sea.list.filter(x=>x.s>t.s&&!/grouper|Red snapper|amberjack/.test(x.n)).slice(0,3).map(x=>x.n),pk=Math.max(...t.m),best=M.filter((_,i)=>+t.m[i]==pk);
@@ -435,7 +551,7 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${d.date}" aria-pressed="${d.date==S.date}">${nice(d.date,{weekday:'short'})}<span class="num">${d.noWx?'–':d.score}</span>${nice(d.date,{month:'short',day:'numeric'})}</button>`).join('');
  const near=S.tide?.filter(t=>t.date==S.date)||[],mid=w[w.length>>1],u=S.usual,dp=av('dp');
  const X={weather:[LIMIT[m].sea?'Weather and seas':'Weather',f.weather==null?(S.hasW?(LIMIT[m].sea?'Weather or sea data':'Weather data')+' is missing for this day.':'Forecasts only reach about 16 days out.')+(m=='offshore'?' Offshore needs both.':''):`Judged on wind${LIMIT[m].sea?' and seas':''} for ${m} fishing.`+(dp==null?'':dp<-.5?' Pressure is falling.':dp>.5?' Pressure is rising.':' Pressure is steady.')],
- tide:['Tide',f.tide==null?'No tide data for this location.':(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${t.v.toFixed(1)} ft`).join('; ')+'. '+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
+ tide:['Tide',f.tide==null?'No tide data for this location.':(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${(t.v.toFixed(1)).replace(/^-0\.0$/,'0.0')} ft`).join('; ')+'. '+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
  time:['Time of day',`Sunrise ${r.A.sun.rise==null?'–':hr(r.A.sun.rise)}, sunset ${r.A.sun.set==null?'–':hr(r.A.sun.set)}. Low light scores best.`],
  moon:['Moon',`${r.A.name}, ${Math.round(r.A.lit*100)}% lit. Major feeding periods near ${r.A.major.filter(x=>x>=0&&x<24).map(hr).join(' and ')||'none'}. Evidence for moon effects is mixed, so it counts lightly.`],
  season:['Season and history',(r.tg?`${r.tg.n}: ${['rare','slow','good','peak'][r.tg.s]} in ${nice(S.date,{month:'long'})}${r.sst!=null?', adjusted for water temperature':''}.`:r.sea?`Typical ${nice(S.date,{month:'long'})} fishing for the ${r.sea.region}.`:'No seasonal guide for this area.')+(r.trips.length?` Includes ${r.trips.length} of your own trips.`:'')+(u?` In the past five years, this time of year averaged highs of ${Math.round(u.temp)}°F, and wind stayed under 15 mph all day ${Math.round(u.calm*100)}% of the time${m=='offshore'?' (measured at your town, not offshore)':''}.`:'')],
@@ -443,7 +559,7 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  if(m=='lake')delete X.tide;
  $('factors').innerHTML=Object.keys(X).map(k=>`<div class="f"><b>${X[k][0]}<br><span class="small">${f[k]==null?'Not counted':Math.round(f[k])+' of 100'}</span></b><div>${f[k]==null?'':`<div class="bar"><i style="width:${f[k]}%"></i></div>`}<p>${esc(X[k][1])}</p></div></div>`).join('');
  $('spH').textContent=`What\u2019s usually biting in ${nice(S.date,{month:'long'})}`;
- $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span>${x.n}<br><span class="small">${BAIT[x.n]?.[0]||''}${PACK[x.n]?'<br>Ready-made: '+PACK[x.n]:''}</span></span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
+ $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span><button type="button" data-f="${x.n}">${x.n}</button><br><span class="small">${BAIT[x.n]?.[0]||''}${PACK[x.n]?'<br>Ready-made: '+PACK[x.n]:''}</span></span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
  const g=q=>'https:/\/www.google.com/search?q='+encodeURIComponent(q),st=S.place.name.split(', ')[1]||'',pt=point();
  $('regs').href=/Florida/.test(st)?'https:/\/myfwc.com/fishing/'+(m=='lake'?'freshwater/':'saltwater/recreational/'):g(st+(m=='lake'?' freshwater':' saltwater')+' fishing regulations');
  const mon=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -459,7 +575,7 @@ function draw(){if(!cur||$('chart').hasAttribute('hidden'))return;const v=$('cha
  s+=`<rect x="${a}" y="0" width="${e-a}" height="${Hh}" fill="#ff5a1f" opacity=".2"/><path d="M${a} 0V${Hh}M${e} 0V${Hh}" stroke="#ff5a1f" stroke-width="3"/>`;
  const T=(X,Y,t,o='')=>`<text x="${X}" y="${Y}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="Barlow,sans-serif" ${o}>${t}</text>`;
  const bx=clamp((a+e)/2,62,W-62);s+=`<rect x="${bx-60}" y="82" width="120" height="26" rx="4" fill="#ff5a1f"/>`+T(bx,100,b.s%12||b.e%12?hr(b.s).replace(/ .m/,'')+' to '+hr(b.e):'Best hours','style="fill:#1d0700"');
- if(pts.length>90)for(const t of S.tide.filter(t=>t.date==S.date)){const X=clamp(x(t.h),36,W-36),Y=y(t.v)+22;s+=`<circle cx="${x(t.h)}" cy="${y(t.v)}" r="4" fill="#fff"/>`+T(X,Y,(t.type=='H'?'High ':'Low ')+t.v.toFixed(1)+(N?'':' ft'))+T(X,Y+17,hr(t.h),'font-weight="400"')}else if(S.mode!='lake')s+=T(W/2,225,'No tide data here');
+ if(pts.length>90)for(const t of S.tide.filter(t=>t.date==S.date)){const X=clamp(x(t.h),36,W-36),Y=y(t.v)+22;s+=`<circle cx="${x(t.h)}" cy="${y(t.v)}" r="4" fill="#fff"/>`+T(X,Y,(t.type=='H'?'High ':'Low ')+t.v.toFixed(1).replace(/^-0\.0$/,'0.0')+(N?'':' ft'))+T(X,Y+17,hr(t.h),'font-weight="400"')}else if(S.mode!='lake')s+=T(W/2,225,'No tide data here');
  for(let h=N?6:3;h<24;h+=N?6:3)s+=T(x(h),Hh-9,hr(h),'opacity=".85"');v.innerHTML=s}
 function entries(){const l=logs().sort((a,b)=>b.date<a.date?-1:1),w={95:'Hot',75:'Good',50:'Fair',20:'Slow'};$('entries').innerHTML=l.length?l.map(e=>`<div><span><b>${esc(nice(e.date,{month:'short',day:'numeric',year:'numeric'}))}: ${w[e.rate]||''}</b> ${e.kind=='trip'?'trip':'report'}, ${esc(e.mode)}, ${esc(e.place)}${e.fish?', '+esc(e.fish):''}${e.note?'. '+esc(e.note):''}</span><button type="button" data-x="${esc(e.id)}">Delete</button></div>`).join(''):'<p>Nothing logged yet.</p>'}
 
@@ -470,6 +586,7 @@ function setPlace(p){place=p;$('place').value=p.name;$('head').value=guess(p)}
 $('pick').onchange=()=>{setPlace($('pick').list_[$('pick').value]);load()};
 $('modes').onchange=()=>load(true);for(const i of['date','from','to','station','miles','head'])$(i).onchange=()=>load(true);
 $('target').onchange=()=>{targets[S.mode]=S.target=$('target').value;store.set('fishprefs',{...store.get('fishprefs',{}),targets});render()};
+$('species').onclick=e=>{const n=e.target.dataset.f;if(!n)return;$('target').value=n;$('target').onchange();$('tg').scrollIntoView()};
 $('spots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mi){$('miles').value=b.dataset.mi;load(true)}else{const x=SPOTS[b.dataset.sp];setPlace({name:x[0],lat:x[1],lng:x[2],tz:'America/New_York'});$('pickL').hidden=true;load()}scrollTo(0,0)};
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;$('date').value=d;load(true)};
 $('gps').onclick=()=>{if(!navigator.geolocation){say('This browser can\u2019t share your location. Type a town instead.');return}say('Finding you…');navigator.geolocation.getCurrentPosition(p=>{setPlace({name:`My location (${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)})`,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});$('pickL').hidden=true;load()},()=>say('Your location wasn\u2019t shared. Type a town instead.'),{timeout:15000})};
