@@ -86,7 +86,7 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 <style>
 #mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;margin:0 0 6px;max-width:560px}#mon div{text-align:center;font-size:13px}
 #mon i{display:block;background:var(--line);border-radius:3px 3px 0 0;margin-bottom:4px}#mon .on{font-weight:600}#mon .on i{background:var(--hot)}
-#bait{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 18px;max-width:68ch}#bait dt{font-weight:600}#bait dd{margin:0}
+#bait{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 18px;max-width:68ch}@media(max-width:480px){#bait{gap:8px 12px}}#bait dt{font-weight:600}#bait dd{margin:0}
 #spots div{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}#spots span{flex:1}#spots button{width:auto}
 </style>
 <section id="tg" hidden><h2 id="tgH"></h2><p id="tgHow"></p><dl id="bait"></dl><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Baits, places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
@@ -258,6 +258,33 @@ Northern pike|Large live minnows or suckers|Large spoon or spinnerbait
 Yellow perch|Minnows, worms or grubs|Small jig or spoon tipped with bait
 Lake trout|Cut bait, smelt or minnows|Large spoon or tube jig
 Rainbow trout|Worms, salmon eggs or dough bait|Inline spinner or small spoon`.split('\n').map(x=>x.split('|')).map(x=>[x[0],x.slice(1)]));
+/* Ready-made and scented baits, only for fish where they are a sensible choice */
+const PACK=Object.fromEntries(`Whiting|Fishbites in shrimp, sand flea or clam
+Pompano|Fishbites in sand flea, clam or crab
+Black drum|Fishbites in clam, crab or shrimp
+Redfish|Fishbites in crab or shrimp, or Gulp! shrimp on a jig head
+Sheepshead|Fishbites in sand flea, crab or shrimp, though fresh bait usually does better
+Speckled trout|Gulp! shrimp under a popping cork or on a jig head
+Flounder|Gulp! swimming mullet or shrimp on a jig head
+Snook|Gulp! shrimp or a scented soft plastic on a jig head
+Bonefish|Gulp! shrimp on a small jig head
+Mangrove snapper|Gulp! shrimp on a small jig head
+Black sea bass|Gulp! grub or strips of Fishbites on a bottom rig
+Fluke|Gulp! swimming mullet or grub on a bucktail
+Weakfish|Gulp! shrimp or grub on a jig head
+Scup|Fishbites in bloodworm or clam
+Surfperch|Gulp! sandworms, or Fishbites in sand flea
+Halibut|Gulp! grub or jerk shad on a jig head
+Sand bass|Gulp! grub on a jig head
+Rockfish|Gulp! grub on a jig head
+Channel catfish|Prepared dip, punch or dough bait
+Black crappie|Berkley Crappie Nibbles added to a jig
+Crappie|Berkley Crappie Nibbles added to a jig
+Bluegill|Small pieces of Gulp! or PowerBait worm
+Redear sunfish|Small pieces of Gulp! worm
+Yellow perch|Gulp! minnow or small pieces of Gulp! worm
+Walleye|Gulp! minnow or leech on a jig head
+Rainbow trout|PowerBait dough or floating eggs`.split('\n').map(x=>x.split('|')));
 /* Well-known public fishing areas: name, latitude, longitude, modes, fish. Add your own here. */
 const SPOTS=[
 ['St. Augustine Inlet and Vilano',29.915,-81.29,'bi','Redfish,Flounder,Bluefish,Black drum,Whiting,Sheepshead,Tarpon,Pompano'],
@@ -383,7 +410,7 @@ function fishList(){const l=seasonFor(S,S.date)?.list||[],w=['rare','slow','good
  $('target').innerHTML='<option value="">Any fish</option>'+o;$('target').value=S.target;$('l-fish').innerHTML='<option value="">Mixed or not sure</option>'+l.map(x=>`<option>${x.n}</option>`).join('');$('l-fish').value=S.target}
 function targetPanel(r){const t=r.tg;$('tg').hidden=!t;if(!t)return;const m=S.mode,h=HOW[t.n]||[''],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mo=+S.date.slice(5,7)-1,low=t.n[0].toLowerCase()+t.n.slice(1),name=/^(Spanish)/.test(t.n)?t.n:low;
  $('tgH').textContent='How to catch '+name;$('tgHow').textContent=h[0];
- const bt=BAIT[t.n];$('bait').innerHTML=bt?[['Bait',bt[0]],['Lure',bt[1]],...(m!='offshore'&&r.sst!=null&&h[1]&&r.sst<h[1]?[[S.date==iso(new Date())?'Today':'That day','The water is on the cool side for this fish, so try smaller baits and a slower presentation.']]:[])].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(''):'';
+ const bt=BAIT[t.n];$('bait').innerHTML=bt?[['Bait',bt[0]],...(PACK[t.n]?[['Ready-made',PACK[t.n]]]:[]),['Lure',bt[1]],...(m!='offshore'&&r.sst!=null&&h[1]&&r.sst<h[1]?[[S.date==iso(new Date())?'Today':'That day','The water is on the cool side for this fish, so try smaller baits and a slower presentation.']]:[])].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(''):'';
  $('mon').innerHTML=M.map((x,i)=>`<div class="${i==mo?'on':''}"><i style="height:${6+16*t.m[i]}px"></i>${x[0]}</div>`).join('');$('mon').setAttribute('aria-label',t.n+' season by month');
  const alt=r.sea.list.filter(x=>x.s>t.s&&!/grouper|Red snapper|amberjack/.test(x.n)).slice(0,3).map(x=>x.n),pk=Math.max(...t.m),best=M.filter((_,i)=>+t.m[i]==pk);
  $('monT').textContent=(best.length>9?'Available most of the year here.':'Usually best: '+best.join(', ')+'.')+(t.s<2&&alt.length?` ${M[mo]} is ${t.s?'slow':'rarely good'} for ${name}. Better bets now: ${alt.join(', ')}.`:'')+(r.sst!=null?` Forecast surface water is ${Math.round(r.sst)}°F${r.off>0?`, ${r.sst<h[1]?'cooler':'warmer'} than this fish usually likes (${h[1]} to ${h[2]}°F)`:', in its usual range'}.`:'');
@@ -416,7 +443,7 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  if(m=='lake')delete X.tide;
  $('factors').innerHTML=Object.keys(X).map(k=>`<div class="f"><b>${X[k][0]}<br><span class="small">${f[k]==null?'Not counted':Math.round(f[k])+' of 100'}</span></b><div>${f[k]==null?'':`<div class="bar"><i style="width:${f[k]}%"></i></div>`}<p>${esc(X[k][1])}</p></div></div>`).join('');
  $('spH').textContent=`What\u2019s usually biting in ${nice(S.date,{month:'long'})}`;
- $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span>${x.n}<br><span class="small">${BAIT[x.n]?.[0]||''}</span></span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
+ $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span>${x.n}<br><span class="small">${BAIT[x.n]?.[0]||''}${PACK[x.n]?'<br>Ready-made: '+PACK[x.n]:''}</span></span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
  const g=q=>'https:/\/www.google.com/search?q='+encodeURIComponent(q),st=S.place.name.split(', ')[1]||'',pt=point();
  $('regs').href=/Florida/.test(st)?'https:/\/myfwc.com/fishing/'+(m=='lake'?'freshwater/':'saltwater/recreational/'):g(st+(m=='lake'?' freshwater':' saltwater')+' fishing regulations');
  const mon=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
