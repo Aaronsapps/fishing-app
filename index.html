@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fishing day check</title>
-<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake and a target fish to get a score, places to try, the best hours, a tide chart and the reasons behind the score.">
+<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait and lure picks, places to try, the best hours, a tide chart and the reasons behind the score.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04222b);--ink:light-dark(#08303b,#e9f5f6);--soft:light-dark(#4b6a73,#a3c1c8);--line:light-dark(#c9dade,#1d4753);--field:light-dark(#fff,#0a303b);--sea:#075063;--hot:#ff5a1f;--link:light-dark(#075063,#8fdbe6)}
@@ -79,16 +79,17 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 .f{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
 .f b{font-weight:600}.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--hot)}
 .f p{margin:0}
-.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 24px;margin-bottom:12px}.sp div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:9px 0}
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px;margin-bottom:12px}.sp div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:9px 0}
 @media(max-width:560px){.f{grid-template-columns:1fr}}
 </style>
 <div class="wrap">
 <style>
 #mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;margin:0 0 6px;max-width:560px}#mon div{text-align:center;font-size:13px}
 #mon i{display:block;background:var(--line);border-radius:3px 3px 0 0;margin-bottom:4px}#mon .on{font-weight:600}#mon .on i{background:var(--hot)}
+#bait{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 18px;max-width:68ch}#bait dt{font-weight:600}#bait dd{margin:0}
 #spots div{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}#spots span{flex:1}#spots button{width:auto}
 </style>
-<section id="tg" hidden><h2 id="tgH"></h2><p id="tgHow"></p><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
+<section id="tg" hidden><h2 id="tgH"></h2><p id="tgHow"></p><dl id="bait"></dl><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Baits, places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
 <section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">A dash means there's no weather forecast yet or not enough data to score.</p></section>
 <section><h2>What went into the score</h2><div id="factors"></div></section>
 <section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
@@ -195,6 +196,68 @@ const HOW={
 'Bowfin':['Fish cut bait or lures in weedy, shallow backwaters.'],'Chain pickerel':['Cast spoons or spinners along weed edges.'],'White bass':['Watch for surface feeding and follow spring runs into creeks.'],
 'Walleye':['Jig or troll near points, reefs and drop-offs in low light.'],'Northern pike':['Cast large lures along weed edges.'],'Yellow perch':['Use minnows or worms near weed edges and mid-depth flats.'],
 'Lake trout':['Fish deep and cold in summer, shallower in spring and fall.'],'Rainbow trout':['Fish near inlets, dams and cool, deep water.']};
+/* Bait and lures: fish | natural bait | lure */
+const BAIT=Object.fromEntries(`Redfish|Live shrimp, finger mullet, cut mullet or blue crab|Gold spoon or paddle-tail on a jig head
+Speckled trout|Live shrimp under a popping cork, or small live baitfish|Soft plastic on a light jig head, or a topwater plug at dawn
+Flounder|Live finger mullet or mud minnows|Bucktail or soft plastic dragged on the bottom
+Sheepshead|Fiddler crabs, sand fleas or fresh shrimp|Small bottom-sweeper jig tipped with a fiddler crab
+Black drum|Fresh shrimp, clams or cut blue crab|Slow jig tipped with shrimp
+Whiting|Small pieces of fresh shrimp, sand fleas or clam|Bait works far better than lures
+Pompano|Live sand fleas, clams or fresh shrimp|Small pompano jig
+Bluefish|Cut mullet or other oily cut bait|Metal spoon or fast-moving plug
+Tarpon|Live mullet, crabs or menhaden|Large swimbait or plug
+Spanish mackerel|Small live baitfish or glass minnows|Small shiny spoon or jig, worked fast
+King mackerel|Live menhaden or blue runners|Large trolling spoon or deep-diving plug
+Black sea bass|Squid strips or cut fish|Metal jig dropped to the bottom
+Wahoo|Rigged ballyhoo behind a skirt|High-speed trolling lure on wire or cable leader
+Mahi-mahi|Rigged ballyhoo, cut squid or small live baitfish|Small skirted lure, or a bucktail cast at floating debris
+Cobia|Live eels, crabs or menhaden|Large bucktail jig
+Blackfin tuna|Small live baitfish or small ballyhoo|Small feather, cedar plug or vertical jig
+Triggerfish|Small tough pieces of squid or cut fish|Small jig tipped with squid
+Sailfish|Live baitfish or small rigged ballyhoo on circle hooks|Hookless teasers to bring them up to a bait
+Greater amberjack|Live blue runners or other large live bait|Heavy vertical jig
+Vermilion snapper|Small pieces of squid or cut fish|Small metal jig
+Red snapper|Cut fish, squid or live baitfish|Slow-pitch or bucktail jig
+Gag grouper|Live pinfish, grunts or blue runners|Heavy jig or deep-diving plug
+Snook|Live pilchards, mullet or shrimp|Swimbait, jig or topwater plug
+Permit|Live small crabs|Crab-style jig
+Bonefish|Live shrimp|Small skimmer jig
+Jack crevalle|Live mullet or pilchards|Topwater plug or spoon, worked fast
+Mangrove snapper|Live shrimp, pilchards or small cut bait|Small jig tipped with shrimp
+Yellowtail snapper|Small pieces of cut bait drifted in chum|Tiny jig tipped with bait
+Red grouper|Squid, cut fish or live pinfish|Bucktail or slow-pitch jig
+Striped bass|Live or fresh cut herring, shad or menhaden|Bucktail, swimbait or topwater plug
+Fluke|Squid strips, spearing or live minnows|Bucktail with a soft-plastic trailer
+Tautog|Green crabs or Asian shore crabs|Tautog jig tipped with crab
+Scup|Small pieces of squid, clam or worm|Small jig tipped with squid
+Weakfish|Squid strips, shrimp or sandworms|Pink or white soft plastic on a jig head
+Bluefin tuna|Live or chunked mackerel or menhaden|Large trolling lure, stickbait or jig
+Yellowfin tuna|Chunked butterfish or rigged ballyhoo|Trolling feather, spreader bar or jig
+Surfperch|Sand crabs, mussels or worms|Small grub
+Halibut|Live or frozen baitfish and squid|Swimbait
+Mackerel|Small strips of squid or fish|Multi-hook feather rig
+Rockfish|Squid strips or cut fish|Shrimp-fly rig or metal jig
+Lingcod|Live small baitfish or whole squid|Heavy jig or large swimbait
+Yellowtail|Live mackerel, sardines or squid|Surface iron or knife jig
+Salmon|Anchovies or herring|Trolling spoon or hoochie behind a flasher
+Sand bass|Live anchovies, squid or cut bait|Swimbait or plastic grub
+Largemouth bass|Live shiners or nightcrawlers|Plastic worm, spinnerbait or crankbait
+Smallmouth bass|Crayfish, minnows or nightcrawlers|Tube, small jig or drop-shot worm
+Spotted bass|Crayfish, minnows or nightcrawlers|Shaky-head worm or small jig
+Black crappie|Small live minnows|Small tube or hair jig
+Crappie|Small live minnows|Small tube or hair jig
+Bluegill|Crickets, red worms or bread|Tiny jig or small spinner
+Redear sunfish|Red worms or nightcrawler pieces|Tiny jig tipped with worm
+Channel catfish|Cut bait, chicken liver, nightcrawlers or stink bait|Bait works far better than lures
+Blue catfish|Fresh cut shad or skipjack|Bait works far better than lures
+Bowfin|Cut bait or live minnows|Weedless plastic worm or spinnerbait
+Chain pickerel|Live minnows or shiners|Inline spinner or spoon
+White bass|Live minnows|Small white jig or inline spinner
+Walleye|Nightcrawlers, leeches or minnows|Jig and minnow, or a crankbait
+Northern pike|Large live minnows or suckers|Large spoon or spinnerbait
+Yellow perch|Minnows, worms or grubs|Small jig or spoon tipped with bait
+Lake trout|Cut bait, smelt or minnows|Large spoon or tube jig
+Rainbow trout|Worms, salmon eggs or dough bait|Inline spinner or small spoon`.split('\n').map(x=>x.split('|')).map(x=>[x[0],x.slice(1)]));
 /* Well-known public fishing areas: name, latitude, longitude, modes, fish. Add your own here. */
 const SPOTS=[
 ['St. Augustine Inlet and Vilano',29.915,-81.29,'bi','Redfish,Flounder,Bluefish,Black drum,Whiting,Sheepshead,Tarpon,Pompano'],
@@ -319,7 +382,8 @@ let cur=null;
 function fishList(){const l=seasonFor(S,S.date)?.list||[],w=['rare','slow','good','peak'],o=l.map(x=>`<option value="${x.n}">${x.n} (${w[x.s]})</option>`).join('');if(!l.some(x=>x.n==S.target))S.target='';
  $('target').innerHTML='<option value="">Any fish</option>'+o;$('target').value=S.target;$('l-fish').innerHTML='<option value="">Mixed or not sure</option>'+l.map(x=>`<option>${x.n}</option>`).join('');$('l-fish').value=S.target}
 function targetPanel(r){const t=r.tg;$('tg').hidden=!t;if(!t)return;const m=S.mode,h=HOW[t.n]||[''],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mo=+S.date.slice(5,7)-1,low=t.n[0].toLowerCase()+t.n.slice(1),name=/^(Spanish)/.test(t.n)?t.n:low;
- $('tgH').textContent='Where to try for '+name;$('tgHow').textContent=h[0];
+ $('tgH').textContent='How to catch '+name;$('tgHow').textContent=h[0];
+ const bt=BAIT[t.n];$('bait').innerHTML=bt?[['Bait',bt[0]],['Lure',bt[1]],...(m!='offshore'&&r.sst!=null&&h[1]&&r.sst<h[1]?[[S.date==iso(new Date())?'Today':'That day','The water is on the cool side for this fish, so try smaller baits and a slower presentation.']]:[])].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join(''):'';
  $('mon').innerHTML=M.map((x,i)=>`<div class="${i==mo?'on':''}"><i style="height:${6+16*t.m[i]}px"></i>${x[0]}</div>`).join('');$('mon').setAttribute('aria-label',t.n+' season by month');
  const alt=r.sea.list.filter(x=>x.s>t.s&&!/grouper|Red snapper|amberjack/.test(x.n)).slice(0,3).map(x=>x.n),pk=Math.max(...t.m),best=M.filter((_,i)=>+t.m[i]==pk);
  $('monT').textContent=(best.length>9?'Available most of the year here.':'Usually best: '+best.join(', ')+'.')+(t.s<2&&alt.length?` ${M[mo]} is ${t.s?'slow':'rarely good'} for ${name}. Better bets now: ${alt.join(', ')}.`:'')+(r.sst!=null?` Forecast surface water is ${Math.round(r.sst)}°F${r.off>0?`, ${r.sst<h[1]?'cooler':'warmer'} than this fish usually likes (${h[1]} to ${h[2]}°F)`:', in its usual range'}.`:'');
@@ -352,7 +416,7 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  if(m=='lake')delete X.tide;
  $('factors').innerHTML=Object.keys(X).map(k=>`<div class="f"><b>${X[k][0]}<br><span class="small">${f[k]==null?'Not counted':Math.round(f[k])+' of 100'}</span></b><div>${f[k]==null?'':`<div class="bar"><i style="width:${f[k]}%"></i></div>`}<p>${esc(X[k][1])}</p></div></div>`).join('');
  $('spH').textContent=`What\u2019s usually biting in ${nice(S.date,{month:'long'})}`;
- $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span>${x.n}</span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
+ $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span>${x.n}<br><span class="small">${BAIT[x.n]?.[0]||''}</span></span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
  const g=q=>'https:/\/www.google.com/search?q='+encodeURIComponent(q),st=S.place.name.split(', ')[1]||'',pt=point();
  $('regs').href=/Florida/.test(st)?'https:/\/myfwc.com/fishing/'+(m=='lake'?'freshwater/':'saltwater/recreational/'):g(st+(m=='lake'?' freshwater':' saltwater')+' fishing regulations');
  const mon=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
