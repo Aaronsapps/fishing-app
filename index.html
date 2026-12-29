@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fishing day check</title>
-<meta name="claude:search" content="A fishing forecast tool. It asks for a location first, then takes a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait, lure and rig picks with diagrams, fish photos for identification, places to try, saved favorite spots, hour by hour conditions, the best hours, a tide chart and the reasons behind the score.">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#075063"><meta name="apple-mobile-web-app-title" content="Fishing">
+<title>FishOrSkip</title>
+<meta name="description" content="Fish it or skip it? Scores any day by tide, wind, seas, moon and season.">
+<meta property="og:title" content="FishOrSkip"><meta property="og:description" content="Fish it or skip it? Scores any day by tide, wind, seas, moon and season."><meta property="og:type" content="website"><meta property="og:image" content="https://aaronsapps.github.io/fishing-app/icon-512.png"><meta name="twitter:card" content="summary">
+<meta name="claude:search" content="FishOrSkip is a fishing forecast tool. It asks for a location first, then takes a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait, lure and rig picks with diagrams, fish photos for identification, places to try, saved favorite spots, hour by hour conditions, the best hours, a tide chart and the reasons behind the score.">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#075063"><meta name="apple-mobile-web-app-title" content="FishOrSkip">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04222b);--ink:light-dark(#08303b,#e9f5f6);--soft:light-dark(#4b6a73,#a3c1c8);--line:light-dark(#c9dade,#1d4753);--field:light-dark(#fff,#0a303b);--sea:#075063;--hot:#ff5a1f;--link:light-dark(#075063,#8fdbe6)}
@@ -34,14 +36,14 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 @media(max-width:480px){.modes label{font-size:15px}}
 #bar{display:flex;align-items:center;gap:12px;text-align:left;background:#0b6379;color:#fff;border-color:#0b6379;padding:10px 14px}#bar span{flex:1;line-height:1.35}#bar b{display:block;font-size:18px}#bar small{font-size:14px;font-weight:400}#bar em{font-style:normal;text-decoration:underline}
 #favs{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 0;margin:9px -3px 0}#favs button{flex:none;width:auto;background:transparent;border-color:#8fc3cf;color:#fff;font-weight:500}#favs [aria-pressed=true]{background:#fff;color:#075063}
-#set{margin-top:14px}#ask{display:none;margin:0;font-size:18px}
+h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:nowrap}#set{margin-top:14px}#ask{display:none;margin:0;font-size:18px}
 .setup #ask{display:block}.setup #bar,.setup .modes,.setup #favs,.setup .extra label,.setup form.top label:not(:first-child){display:none}.setup form.top{grid-template-columns:1fr auto;max-width:640px}.setup form.top label:first-child{grid-column:auto}.setup form.top .go{grid-column:auto}@media(max-width:700px){header{padding:14px 0}header h1{font-size:27px;margin-bottom:10px}}
 .extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}.extra label{flex:1 1 150px;max-width:260px}
 .extra button{width:auto;background:transparent;border-color:#fff;color:#fff}
 @media(max-width:700px){form.top{grid-template-columns:1fr 1fr}form.top label:first-child,form.top label:nth-child(2),form.top .go{grid-column:1/-1}}
 </style>
 <header><div class="wrap">
-<h1>Is it a good day to fish?</h1>
+<h1>FishOrSkip <small>Is it a good day to fish?</small></h1>
 <p id="ask">Where are you fishing? Enter a town or ZIP code, or use your location.</p>
 <button type="button" id="bar" aria-expanded="false" aria-controls="set"><span><b id="barP"></b><small id="barD"></small></span><em id="barC">Change</em></button>
 <div id="set" hidden>
@@ -139,7 +141,7 @@ h3{font-size:19px;margin:0 0 6px}#rig svg{display:block;width:100%;max-width:400
 <section><h2>Your log</h2><div id="entries"></div><p class="small">Saved only in this browser. Your own trips from the same time of year feed the history score.</p>
 <div class="row"><button type="button" id="save">Back up log</button><button type="button" id="load">Restore log</button><input type="file" id="file" accept=".json" hidden></div><p class="small" id="logmsg" role="status"></p></section>
 </div></div></main>
-<footer class="wrap small" style="padding-top:20px;padding-bottom:40px"><p>This score is a planning aid, not a safety clearance. Before you run offshore, check the National Weather Service marine forecast and your own boat's limits. Sources: NOAA tide predictions, National Weather Service alerts, Open-Meteo weather and waves. Fish images from Wikimedia Commons. Sun and moon times are calculated in the app.</p></footer>
+<footer class="wrap small" style="padding-top:20px;padding-bottom:40px"><p>FishOrSkip is a planning aid, not a safety clearance. Before you run offshore, check the National Weather Service marine forecast and your own boat's limits. Sources: NOAA tide predictions, National Weather Service alerts, Open-Meteo weather and waves. Fish images from Wikimedia Commons. Sun and moon times are calculated in the app.</p></footer>
 
 <script>
 {
@@ -517,7 +519,7 @@ function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-mid
   if(f.weather<20)r.cap=Math.min(r.cap,m=='offshore'?29:40)}
  const t0=midnight(date,S.place.tz);for(const x of S.alerts||[])if(x.a<t0+S.to*36e5&&x.b>t0+start*36e5){const bad=/hurricane|tropical|tornado|storm|gale/i.test(x.event)||(m=='offshore'&&/small craft|marine|hazardous seas/i.test(x.event))||(m=='beach'&&/high surf/i.test(x.event))||(m=='lake'&&/small craft|lake wind|high wind/i.test(x.event));if(bad)r.cap=Math.min(r.cap,/statement|watch/i.test(x.event)?45:20);r.warn.push('National Weather Service: '+x.event+'.')}
  r.score=Math.round(Math.min(r.score,r.cap));
- r.word=r.noWx?(m=='offshore'?'Can\u2019t call it without weather':'Early outlook, no weather yet'):r.score>=75?'Great day to fish':r.score>=60?'Good day to fish':r.score>=45?'Fair, worth a try':r.score>=30?'Poor day to fish':'Skip this day';return r}
+ r.word=r.noWx?(m=='offshore'?'Can\u2019t call it without weather':'Early outlook, no weather yet'):r.score>=75?'Fish it! Great day':r.score>=60?'Fish it, good day':r.score>=45?'Toss-up, fair day':r.score>=30?'Skip it, poor day':'Skip it, bad day';return r}
 
 /* Page state */
 let S=null,run=0,place=store.get('fishplace',null);
