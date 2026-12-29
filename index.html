@@ -526,7 +526,7 @@ $('to').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h+1}">${h==23?'Mid
 $('from').value=prefs.from??5;$('to').value=prefs.to??20;$('miles').value=prefs.miles??20;$('m-'+(WEIGHT[prefs.mode]?prefs.mode:'offshore')).checked=true;
 const targets=prefs.targets&&typeof prefs.targets=='object'?prefs.targets:{};
 $('place').value=place?.name||'';$('date').value=$('l-date').value=iso(new Date());
-const guess=p=>p.lng<-115?270:p.lat<31&&p.lng<-81.6?(p.lat>29&&p.lng>-95?180:p.lng<-95?90:270):90;
+const guess=p=>p.lng<-115?270:p.lat>=31||p.lng<-95?90:p.lat>29.2?(p.lng<-83.3?180:p.lng<-82.6?270:90):p.lng<-81.6?270:90;
 $('head').value=prefs.head??(place?guess(place):90);
 const mode=()=>document.querySelector('[name=mode]:checked').value;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
