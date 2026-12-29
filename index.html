@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishing day check</title>
+<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake to get a score, the best hours, a tide chart and the reasons behind the score.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04222b);--ink:light-dark(#08303b,#e9f5f6);--soft:light-dark(#4b6a73,#a3c1c8);--line:light-dark(#c9dade,#1d4753);--field:light-dark(#fff,#0a303b);--sea:#075063;--hot:#ff5a1f;--link:light-dark(#075063,#8fdbe6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:28px;margin-bottom:14px}p{margin:0 0 10px;max-width:68ch}a{color:var(--link)}
+.wrap{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}section{padding:30px 0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:8px 12px;width:100%}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:500}label>*{margin-top:4px;font-weight:400}
+.small{font-size:14px;color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--sea);color:#fff;padding:22px 0}header h1{font-size:34px;margin-bottom:14px}
+form.top{display:grid;grid-template-columns:2fr 1.1fr .8fr .8fr auto;gap:10px;align-items:end}
+header input,header select{background:#fff;color:#08303b;border-color:#fff;color-scheme:light}
+header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
+.modes{display:grid;grid-template-columns:repeat(5,auto);gap:0;border:1px solid #fff;border-radius:6px;overflow:hidden;margin:0 0 12px;padding:0}
+.modes label{margin:0;position:relative;text-align:center;font-size:16px}.modes input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.modes span{display:block;margin:0;padding:10px 2px;font-weight:600}.modes input:checked+span{background:#fff;color:#075063}.modes input:focus-visible+span{outline:3px solid var(--hot);outline-offset:-3px}
+@media(max-width:480px){.modes label{font-size:15px}}
+.extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}.extra label{flex:1 1 150px;max-width:260px}
+.extra button{width:auto;background:transparent;border-color:#fff;color:#fff}
+@media(max-width:700px){form.top{grid-template-columns:1fr 1fr}form.top label:first-child,form.top label:nth-child(2),form.top .go{grid-column:1/-1}}
+</style>
+<header><div class="wrap">
+<h1>Is it a good day to fish?</h1>
+<fieldset class="modes" id="modes" aria-label="Type of fishing">
+<label><input type="radio" name="mode" id="m-beach" value="beach"><span>Beach</span></label>
+<label><input type="radio" name="mode" id="m-pier" value="pier"><span>Pier</span></label>
+<label><input type="radio" name="mode" id="m-inshore" value="inshore"><span>Inshore</span></label>
+<label><input type="radio" name="mode" id="m-offshore" value="offshore" checked><span>Offshore</span></label>
+<label><input type="radio" name="mode" id="m-lake" value="lake"><span>Lake</span></label>
+</fieldset>
+<form class="top" id="form">
+<label>City or ZIP code<input id="place" autocomplete="off" required></label>
+<label>Date<input id="date" type="date" required></label>
+<label>From<select id="from"></select></label>
+<label>Until<select id="to"></select></label>
+<button class="go" id="go">Check</button>
+</form>
+<div class="extra">
+<label id="pickL" hidden>Which place?<select id="pick"></select></label>
+<label id="stL">Tide station<select id="station"></select></label>
+<label class="off">Distance out<select id="miles"><option value="10">10 miles</option><option value="20" selected>20 miles</option><option value="40">40 miles</option><option value="60">60 miles</option></select></label>
+<label class="off">Heading<select id="head"><option value="90">East</option><option value="135">Southeast</option><option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option><option value="0">North</option><option value="45">Northeast</option></select></label>
+<button type="button" id="gps">Use my location</button>
+</div></div></header>
+
+<style>
+#verdict{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding:24px 0 18px}
+#score{font-size:88px;line-height:.9}#word{font-size:38px}#why{margin:6px 0 0}
+#alerts p{background:var(--hot);color:#1d0700;padding:10px 14px;border-radius:6px;max-width:none;font-weight:500}
+#chart{display:block;width:100%;height:290px}
+#msg{padding:16px 0;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;padding:18px 0;margin:0}
+.facts dt{font-size:14px;color:var(--soft)}.facts dd{margin:0;font-size:24px}
+@media(max-width:500px){#score{font-size:68px}#word{font-size:30px}#verdict{gap:14px}}
+</style>
+<main>
+<div class="wrap"><p id="msg" role="status">Loading conditions…</p>
+<div id="out1" hidden><div id="verdict"><div class="num" id="score"></div><div><h2 id="word" style="margin:0"></h2><p id="why"></p></div></div><div id="alerts"></div></div></div>
+<svg id="chart" role="img" aria-label="The day from midnight to midnight, with tide height where there is one and the best fishing window marked" hidden></svg>
+<div id="out2" hidden><div class="wrap"><dl class="facts" id="facts"></dl></div>
+
+<style>
+#days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px}
+#days button{flex:0 0 76px;padding:8px 4px;line-height:1.25;font-weight:500}#days .num{display:block;font-size:30px}
+#days button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.f{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.f b{font-weight:600}.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--hot)}
+.f p{margin:0}
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 24px;margin-bottom:12px}.sp div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:9px 0}
+@media(max-width:560px){.f{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+<section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">A dash means there's no weather forecast yet or not enough data to score.</p></section>
+<section><h2>What went into the score</h2><div id="factors"></div></section>
+<section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}@media(max-width:700px){.two{grid-template-columns:1fr;gap:20px}}
+#log{display:grid;grid-template-columns:1fr 1fr;gap:10px}#log .w{grid-column:1/-1}#log button{background:var(--sea);color:#fff}
+.links a{display:block;padding:10px 0;border-top:1px solid var(--line)}
+#entries div{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}#entries span{flex:1;overflow-wrap:anywhere}#entries button,.row button{width:auto}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<section class="two"><div><h2>Fishing reports</h2>
+<p>There's no free feed of fishing reports, so read the latest ones here, then record what they say. It counts toward the score for this place and type of fishing for 14 days.</p>
+<div class="links" id="links"></div></div>
+<div><h2>Add a report or a trip</h2><form id="log">
+<label>What is it?<select id="l-kind"><option value="report">Report I read</option><option value="trip">My own trip</option></select></label>
+<label>Date<input type="date" id="l-date" required></label>
+<label class="w">How was the fishing?<select id="l-rate"><option value="95">Hot</option><option value="75" selected>Good</option><option value="50">Fair</option><option value="20">Slow</option></select></label>
+<label class="w">Notes<input id="l-note" maxlength="200" placeholder="Species, bait, depth"></label>
+<button class="w">Save</button></form></div></section>
+<section><h2>Your log</h2><div id="entries"></div><p class="small">Saved only in this browser. Your own trips from the same time of year feed the history score.</p>
+<div class="row"><button type="button" id="save">Back up log</button><button type="button" id="load">Restore log</button><input type="file" id="file" accept=".json" hidden></div><p class="small" id="logmsg" role="status"></p></section>
+</div></div></main>
+<footer class="wrap small" style="padding-bottom:40px"><p>This score is a planning aid, not a safety clearance. Before you run offshore, check the National Weather Service marine forecast and your own boat's limits. Sources: NOAA tide predictions, National Weather Service alerts, Open-Meteo weather and waves. Sun and moon times are calculated in the app.</p></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180,clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const diffD=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
+const hr=h=>{h=Math.round(h*60)/60;const H=Math.floor(h+1e-6),m=Math.round((h-H)*60);return((H%24+11)%12+1)+(m?':'+p2(m):'')+(H%24<12?' am':' pm')};
+const nice=(s,o={weekday:'long',month:'long',day:'numeric'})=>new Date(s+'T12:00').toLocaleDateString('en-US',o);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)/2*R),y=c-a;return Math.hypot(x,y)*69.05};
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+/* ---------- Tunable settings: change these to match how you fish ---------- */
+const WEIGHT={beach:{weather:32,tide:22,time:10,moon:8,season:18,reports:10},pier:{weather:30,tide:20,time:10,moon:8,season:20,reports:12},inshore:{weather:28,tide:26,time:10,moon:8,season:18,reports:10},offshore:{weather:48,tide:6,time:6,moon:8,season:20,reports:12},lake:{weather:40,tide:0,time:18,moon:10,season:20,reports:12}};
+// wind in mph and seas in feet: [comfortable, unfishable]
+const LIMIT={beach:{wind:[10,25],sea:[2,6],hours:3},pier:{wind:[12,28],sea:[3,8],hours:3},inshore:{wind:[8,22],sea:null,hours:3},offshore:{wind:[8,20],sea:[2,5],hours:6},lake:{wind:[10,22],sea:null,hours:3}};
+/* Season strings: January to December, 0 = rare, 3 = peak. Modes: b beach, p pier, i inshore, o offshore, l lake */
+const FISH={
+'Florida and Gulf Coast lakes':['Largemouth bass|l|333322111223','Black crappie|l|333211111123','Bluegill|l|112333322211','Redear sunfish|l|112333222111','Channel catfish|l|112333333211','Bowfin|l|122333332211','Chain pickerel|l|332111111233'],
+'southern lakes':['Largemouth bass|l|123333222321','Spotted bass|l|123332222321','Crappie|l|223332112332','Bluegill|l|111233332211','Channel catfish|l|111233333211','Blue catfish|l|333222222233','Striped bass|l|222332112332','White bass|l|123331111221'],
+'northern and western lakes':['Largemouth bass|l|000123333210','Smallmouth bass|l|000123223310','Walleye|l|221233222332','Northern pike|l|221233222332','Yellow perch|l|332222222233','Bluegill|l|221233332112','Lake trout|l|222332111222','Rainbow trout|l|111333212332'],
+'Southeast Atlantic':['Redfish|bpi|222222233332','Speckled trout|pi|332232112333','Flounder|bpi|111222233332','Sheepshead|pi|333211111123','Black drum|bpi|233322111222','Whiting|bp|333322112233','Pompano|bp|112332112321','Bluefish|bp|122321112332','Tarpon|bpi|000012333100','Spanish mackerel|bpo|001332233210','King mackerel|po|111223332222','Black sea bass|o|333222111233','Wahoo|o|332221112233','Mahi-mahi|o|111233211111','Cobia|po|012332111110','Blackfin tuna|o|222332112222','Triggerfish|o|222222222222'],
+'South Florida':['Snook|bpi|112233122321','Tarpon|bpi|112333221221','Pompano|bp|333321111233','Spanish mackerel|bp|333210001233','Permit|bi|112323222211','Bonefish|i|112333222322','Jack crevalle|bpi|222333222222','Mangrove snapper|pi|111223333211','Sailfish|o|333332111233','Mahi-mahi|o|111233322111','Blackfin tuna|o|222333222222','King mackerel|po|332233221223','Yellowtail snapper|o|222333333222'],
+'Gulf Coast':['Redfish|bpi|222222233332','Speckled trout|bpi|222333222332','Flounder|bpi|011222223331','Sheepshead|pi|333311111123','Pompano|bp|113332111321','Whiting|bp|333322111222','Spanish mackerel|bp|001333222310','King mackerel|po|001333333210','Cobia|po|012332222110','Red grouper|o|222222222222','Mahi-mahi|o|000123332100','Blackfin tuna|o|222222222333','Mangrove snapper|io|111123332111'],
+'Northeast and Mid-Atlantic':['Striped bass|bpi|101333212332','Bluefish|bp|000123333310','Fluke|bpi|000023332000','Tautog|pi|100321001332','Scup|pi|000023333200','Weakfish|bpi|000132222210','Black sea bass|o|110022223332','Bluefin tuna|o|111113333332','Yellowfin tuna|o|000013333100','Mahi-mahi|o|000001333100'],
+'Pacific Coast':['Surfperch|b|333322221123','Halibut|bpi|112333332111','Mackerel|p|111223333221','Rockfish|o|111233333332','Lingcod|o|111222223332','Yellowtail|o|011233333211','Salmon|o|000123333210','Sand bass|io|111123333211']};
+const lakes=(a,o)=>a<24||a>49.5||o<-125||o>-66?null:a<31.2&&o>-98.5?'Florida and Gulf Coast lakes':a<37&&o>-103?'southern lakes':'northern and western lakes';
+const region=(a,o)=>{if(a<24||a>49||o<-126||o>-66)return null;if(o<-115)return'Pacific Coast';if(a>=36.5&&o>-78)return'Northeast and Mid-Atlantic';if(a<=28&&o>-81.2||a<26)return'South Florida';if(o>-81.9&&a<36.5||o>-79&&a<37||a>30.6&&o>-82)return'Southeast Atlantic';if(a<31.2&&o>=-98.5)return'Gulf Coast';return null};
+/* ------------------------------------------------------------------------- */
+
+/* Sun and moon positions (low-precision astronomical series) */
+const E=R*23.4397;
+function sky(ms,lat,lng){const d=ms/864e5-10957.5,M=R*(357.5291+.98560028*d),Ls=M+R*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+102.9372)+Math.PI;
+ const L=R*(218.316+13.176396*d),mm=R*(134.963+13.064993*d),F=R*(93.272+13.22935*d),l=L+R*6.289*Math.sin(mm),b=R*5.128*Math.sin(F),th=R*(280.16+360.9856235*d+lng);
+ const pos=(l,b)=>{const ra=Math.atan2(Math.sin(l)*Math.cos(E)-Math.tan(b)*Math.sin(E),Math.cos(l)),de=Math.asin(Math.sin(b)*Math.cos(E)+Math.cos(b)*Math.sin(E)*Math.sin(l)),H=th-ra;return{H,alt:Math.asin(Math.sin(lat*R)*Math.sin(de)+Math.cos(lat*R)*Math.cos(de)*Math.cos(H))/R}};
+ return{sun:pos(Ls,0),moon:pos(l,b),phase:(((l-Ls)/(2*Math.PI))%1+1)%1}}
+function midnight(date,tz){const u=Date.parse(date+'T00:00:00Z');const off=t=>{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(t).map(x=>[x.type,+x.value]));return Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute)-t};let t=u-off(u);return u-off(t)}
+function astro(date,pl){const t0=midnight(date,pl.tz),r={sun:{},major:[],minor:[]};let q=null;
+ for(let m=-120;m<=1560;m+=5){const h=m/60,s=sky(t0+m*6e4,pl.lat,pl.lng);if(q){
+  for(const[a,n]of[[-.833,'sun'],[.13,'moon']]){const x=q[n].alt-a,y=s[n].alt-a;if(x*y<0){const at=h-1/12*y/(y-x);if(n=='sun'){if(at>=0&&at<24)r.sun[y>0?'rise':'set']=at}else r.minor.push(at)}}
+  const a=Math.sin(q.moon.H),b=Math.sin(s.moon.H);if(a*b<0)r.major.push(h-1/12*b/(b-a))}q=s}
+ r.phase=sky(t0+432e5,pl.lat,pl.lng).phase;r.lit=(1-Math.cos(2*Math.PI*r.phase))/2;
+ r.name=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'][Math.round(r.phase*8)%8];return r}
+
+/* Data sources */
+async function getJ(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(u,{signal:c.signal});const j=await r.json();if(!r.ok||j.error)throw Error(j.reason||j.error?.message||'HTTP '+r.status);return j}finally{clearTimeout(t)}}
+const ST={al:'Alabama',ak:'Alaska',ca:'California',ct:'Connecticut',de:'Delaware',fl:'Florida',ga:'Georgia',hi:'Hawaii',la:'Louisiana',me:'Maine',md:'Maryland',ma:'Massachusetts',ms:'Mississippi',nh:'New Hampshire',nj:'New Jersey',ny:'New York',nc:'North Carolina',or:'Oregon',pa:'Pennsylvania',ri:'Rhode Island',sc:'South Carolina',tx:'Texas',va:'Virginia',wa:'Washington'};
+async function geocode(q){let[city,...rest]=q.split(',').map(s=>s.trim()),st=rest[0]?.toLowerCase().replace(/\W*\d{5}.*$/,'').replace(/\./g,'')||'';
+ const m=!rest.length&&city.match(/^(.+)\s+([a-z]{2})$/i);if(m&&ST[m[2].toLowerCase()]){city=m[1];st=m[2].toLowerCase()}st=(ST[st]||st).toLowerCase();
+ const names=[...new Set([city.replace(/^st\.?\s/i,'Saint '),city])];let all=[];
+ for(const n of names){const j=await getJ('https:/\/geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&name='+encodeURIComponent(n));all.push(...(j.results||[]));if(all.length)break}
+ if(st){const f=all.filter(r=>[r.admin1,r.country,r.country_code].some(x=>x?.toLowerCase()==st));if(f.length)all=f}
+ else all.sort((a,b)=>(b.country_code=='US')-(a.country_code=='US'));
+ return all.slice(0,6).map(r=>({name:[r.name,r.admin1].filter(Boolean).join(', '),lat:r.latitude,lng:r.longitude,tz:r.timezone||'America/New_York'}))}
+let stationsP;const stations=()=>stationsP??=getJ('https:/\/api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').then(j=>j.stations).catch(e=>{stationsP=null;throw e});
+async function near(pl){return(await stations()).map(s=>({id:s.id,name:s.name,d:dist(pl.lat,pl.lng,+s.lat,+s.lng)})).filter(s=>s.d<60).sort((a,b)=>a.d-b.d).slice(0,8)}
+async function tides(id,a,b){const c=s=>s.replace(/-/g,'');const j=await getJ(`https:/\/api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=fishing_day_check&begin_date=${c(addD(a,-1))}&end_date=${c(addD(b,1))}&datum=MLLW&station=${encodeURIComponent(id)}&time_zone=lst_ldt&units=english&interval=hilo&format=json`);
+ return j.predictions.map(p=>({date:p.t.slice(0,10),h:+p.t.slice(11,13)+p.t.slice(14,16)/60,v:+p.v,type:p.type[0]}))}
+const col=(j,k)=>{const m=new Map();(j.hourly?.time||[]).forEach((t,i)=>m.set(t.slice(0,13),j.hourly[k]?.[i]??null));return m};
+async function weather(pt,a,b){const today=iso(new Date()),old=diffD(today,b)>60;const v='temperature_2m,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m'+(old?'':',precipitation_probability');
+ const j=await getJ(`https:/\/${old?'archive-api':'api'}.open-meteo.com/v1/${old?'archive':'forecast'}?latitude=${pt.lat}&longitude=${pt.lng}&hourly=${v}&start_date=${a}&end_date=${b}&timezone=${encodeURIComponent(pt.tz)}&temperature_unit=fahrenheit&wind_speed_unit=mph`);
+ return Object.fromEntries(v.split(',').map(k=>[k,col(j,k)]))}
+async function marine(pt,a,b){const go=b=>getJ(`https:/\/marine-api.open-meteo.com/v1/marine?latitude=${pt.lat}&longitude=${pt.lng}&hourly=wave_height,wave_period,sea_surface_temperature&start_date=${a}&end_date=${b}&timezone=${encodeURIComponent(pt.tz)}`);
+ let j;try{j=await go(b)}catch(e){const s=addD(iso(new Date()),6);if(b<=s||a>s)throw e;j=await go(s)}
+ return{sea:col(j,'wave_height'),per:col(j,'wave_period'),sst:col(j,'sea_surface_temperature')}}
+async function usual(pt,date){const y=+date.slice(0,4),now=new Date().getFullYear(),last=Math.min(y,now)-1;const j=await getJ(`https:/\/archive-api.open-meteo.com/v1/archive?latitude=${pt.lat}&longitude=${pt.lng}&start_date=${last-4}-01-01&end_date=${last}-12-31&daily=wind_speed_10m_max,temperature_2m_max&timezone=${encodeURIComponent(pt.tz)}&temperature_unit=fahrenheit&wind_speed_unit=mph`);
+ const w=[],t=[];j.daily.time.forEach((d,i)=>{const g=Math.abs(diffD('2023'+d.slice(4).replace('02-29','02-28'),'2023'+date.slice(4).replace('02-29','02-28')));if(Math.min(g,365-g)<=7){const a=j.daily.wind_speed_10m_max[i],b=j.daily.temperature_2m_max[i];if(a!=null)w.push(a);if(b!=null)t.push(b)}});
+ return w.length?{wind:mean(w),temp:mean(t),calm:w.filter(x=>x<15).length/w.length}:null}
+async function alerts(pt){const j=await getJ(`https:/\/api.weather.gov/alerts/active?point=${pt.lat.toFixed(4)},${pt.lng.toFixed(4)}`);
+ return j.features.map(f=>f.properties).filter(p=>/small craft|gale|storm|hurricane|tropical|lake wind|surf|rip current|tornado|marine|fog|wind|hazardous seas/i.test(p.event)).map(p=>({event:p.event,a:Date.parse(p.onset||p.effective),b:Date.parse(p.ends||p.expires)}))}
+
+/* Scoring */
+const ramp=(x,[good,bad])=>clamp(100*(bad-x)/(bad-good));
+function tideAt(T,date,h){let a,b;for(const t of T){const x=diffD(t.date,date)*24+t.h;if(x<=h)a={...t,x};else{b={...t,x};break}}if(!a||!b||b.x-a.x>16)return null;const f=(h-a.x)/(b.x-a.x);return{v:a.v+(b.v-a.v)*(1-Math.cos(Math.PI*f))/2,move:Math.sin(Math.PI*f),up:b.v>a.v,toHigh:Math.min(a.type=='H'?h-a.x:99,b.type=='H'?b.x-h:99)}}
+function hourAt(S,date,h,A){const k=date+'T'+p2(h),W=S.wx,m=S.mode,L=LIMIT[m],o={h};
+ const g=(M,n)=>M?.[n]?.get(k)??null;o.wind=g(W,'wind_speed_10m');o.gust=g(W,'wind_gusts_10m');o.code=g(W,'weather_code');o.temp=g(W,'temperature_2m');o.dir=g(W,'wind_direction_10m');o.rain=g(W,'precipitation_probability');const s=g(S.sea,'sea');o.sea=s==null?null:s*3.28084;o.per=g(S.sea,'per');const c=g(S.sea,'sst');o.sst=c==null?null:c*1.8+32;
+ if(o.wind!=null&&!(m=='offshore'&&o.sea==null)){const ps=[ramp(Math.max(o.wind,(o.gust||0)*.7),L.wind)];if(L.sea&&o.sea!=null)ps.push(ramp(o.sea,L.sea));let w=.7*Math.min(...ps)+.3*mean(ps);if(o.code>=51)w-=o.code>=63?25:12;if(o.temp!=null&&(o.temp<45||o.temp>95))w-=10;
+  const p1=W.pressure_msl.get(k),p0=W.pressure_msl.get((h>=3?date:addD(date,-1))+'T'+p2((h+21)%24));if(p1!=null&&p0!=null){o.dp=p1-p0;if(o.dp<-.5&&o.dp>-3)w+=5;if(o.dp>3)w-=8}if(o.code>=95)w=0;o.weather=clamp(w)}
+ const t=S.tide&&tideAt(S.tide,date,h+.5);if(t){o.t=t;o.tide=m=='beach'?clamp(35+65*Math.max(0,1-Math.max(0,t.toHigh-1)/3.5)):clamp(30+70*t.move-(m=='inshore'&&t.up?8:0))}
+ const n=Math.min(...[A.sun.rise,A.sun.set].filter(x=>x!=null).map(x=>Math.abs(h+.5-x)),12),day=h+.5>A.sun.rise&&h+.5<A.sun.set;o.time=n<=1?100:day?clamp(100-18*(n-1),50):{beach:60,pier:65,inshore:50,offshore:20}[m];
+ const mj=Math.min(...A.major.map(x=>Math.abs(x-h-.5)),12),mn=Math.min(...A.minor.map(x=>Math.abs(x-h-.5)),12),ph=60+40*Math.cos(4*Math.PI*A.phase);o.moon=.5*ph+.5*(mj<=1?100:mn<=.6?85:40);
+ const w=WEIGHT[m];let a=0,b=0;for(const f of['weather','tide','time','moon'])if(o[f]!=null){a+=o[f]*w[f];b+=w[f]}o.total=a/b;return o}
+function seasonFor(S,date){const r=(S.mode=='lake'?lakes:region)(S.place.lat,S.place.lng);if(!r)return null;const mo=+date.slice(5,7)-1,c=S.mode[0];const list=FISH[r].map(x=>x.split('|')).filter(x=>x[1].includes(c)).map(x=>({n:x[0],s:+x[2][mo]})).sort((a,b)=>b.s-a.s);return{region:r,list,score:mean(list.slice(0,4).map(x=>[5,40,70,100][x.s]))}}
+const logs=()=>{const l=store.get('fishlog',[]);return Array.isArray(l)?l:[]};
+const mine=S=>logs().filter(e=>e.mode==S.mode&&dist(S.place.lat,S.place.lng,e.lat,e.lng)<40);
+function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-midnight(date,S.place.tz))/36e5),late=date==today&&nowH>S.from,over=late&&S.to-nowH<2,start=late&&!over?nowH:S.from,A=astro(date,S.place),H=[...Array(24)].map((_,h)=>hourAt(S,date,h,A)),m=S.mode,n=Math.min(LIMIT[m].hours,S.to-start),W=WEIGHT[m];
+ let best=null;for(let s=start;s+n<=S.to;s++){const w=H.slice(s,s+n),v=mean(w.map(x=>x.total))-(w.some(x=>x.code>=95)?30:0);if(!best||v>best.v+.01)best={v,s,e:s+n,w}}
+ const r={date,A,H,best,over,late,f:{},warn:[],cap:100},f=r.f;
+ for(const k of['weather','tide','time','moon']){const v=best.w.map(x=>x[k]).filter(x=>x!=null);f[k]=v.length==n?mean(v):null}
+ const sea=seasonFor(S,date),my=mine(S),trips=my.filter(e=>{const g=Math.abs(diffD('2023'+e.date.slice(4).replace('02-29','02-28'),'2023'+date.slice(4).replace('02-29','02-28')));return e.kind=='trip'&&e.date<date&&Math.min(g,365-g)<=30});
+ r.sea=sea;r.trips=trips;const ts=mean(trips.map(e=>e.rate)),tw=Math.min(.6,trips.length*.15);f.season=ts==null?sea?.score??null:sea?sea.score*(1-tw)+ts*tw:ts;
+ const ref=date<today?date:today;r.rep=diffD(date,ref)<=14?my.filter(e=>{const g=diffD(ref,e.date);return g>=0&&g<=14&&(e.kind=='report'||e.date!=date)}):[];f.reports=mean(r.rep.map(e=>e.rate));
+ let a=0,b=0;for(const k in W)if(f[k]!=null){a+=f[k]*W[k];b+=W[k]}r.score=a/b;
+ r.noWx=f.weather==null;
+ if(!r.noWx){const mx=k=>Math.max(...best.w.map(x=>x[k]??0)),L=LIMIT[m];const cap=(c,t)=>{r.cap=Math.min(r.cap,c);r.warn.push(t)};
+  if(best.w.some(x=>x.code>=95))cap(15,'Thunderstorms are forecast during the best window.');else{const th=H.slice(start,S.to).filter(x=>x.code>=95);if(th.length)r.warn.push('Thunderstorms are possible around '+hr(th[0].h)+'.')}
+  if(L.sea&&mx('sea')>=L.sea[1])cap(m=='offshore'?20:35,`Seas reach ${mx('sea').toFixed(1)} ft.`);
+  if(mx('wind')>=L.wind[1]||mx('gust')>=L.wind[1]*1.4)cap(m=='offshore'?20:35,`Wind reaches ${Math.round(mx('wind'))} mph with gusts to ${Math.round(mx('gust'))}.`);
+  if(f.weather<20)r.cap=Math.min(r.cap,m=='offshore'?29:40)}
+ const t0=midnight(date,S.place.tz);for(const x of S.alerts||[])if(x.a<t0+S.to*36e5&&x.b>t0+start*36e5){const bad=/hurricane|tropical|tornado|storm|gale/i.test(x.event)||(m=='offshore'&&/small craft|marine|hazardous seas/i.test(x.event))||(m=='beach'&&/high surf/i.test(x.event))||(m=='lake'&&/small craft|lake wind|high wind/i.test(x.event));if(bad)r.cap=Math.min(r.cap,/statement|watch/i.test(x.event)?45:20);r.warn.push('National Weather Service: '+x.event+'.')}
+ r.score=Math.round(Math.min(r.score,r.cap));
+ r.word=r.noWx?(m=='offshore'?'Can\u2019t call it without weather':'Early outlook, no weather yet'):r.score>=75?'Great day to fish':r.score>=60?'Good day to fish':r.score>=45?'Fair, worth a try':r.score>=30?'Poor day to fish':'Skip this day';return r}
+
+/* Page state */
+let S=null,run=0,place=store.get('fishplace',null)||{name:'Saint Augustine, Florida',lat:29.8947,lng:-81.3145,tz:'America/New_York'};
+const prefs=store.get('fishprefs',{});
+$('from').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h}">${hr(h)}</option>`).join('');
+$('to').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h+1}">${h==23?'Midnight':hr(h+1)}</option>`).join('');
+$('from').value=prefs.from??5;$('to').value=prefs.to??20;$('miles').value=prefs.miles??20;$('m-'+(WEIGHT[prefs.mode]?prefs.mode:'offshore')).checked=true;
+$('place').value=place.name;$('date').value=$('l-date').value=iso(new Date());
+const guess=p=>p.lng<-115?270:p.lat<31&&p.lng<-81.6?(p.lat>29&&p.lng>-95?180:p.lng<-95?90:270):90;
+$('head').value=prefs.head??guess(place);
+const mode=()=>document.querySelector('[name=mode]:checked').value;
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+function point(){if(mode()!='offshore')return place;const d=+$('miles').value/69.05,b=$('head').value*R;return{...place,lat:+(place.lat+d*Math.cos(b)).toFixed(4),lng:+(place.lng+d*Math.sin(b)/Math.cos(place.lat*R)).toFixed(4)}}
+async function load(keep){const id=++run,date=$('date').value,from=+$('from').value,to=+$('to').value,m=mode();if(!date)return;
+ if(to<=from+1){say('Pick an end time at least two hours after the start.');return}
+ document.querySelectorAll('.off').forEach(e=>e.hidden=m!='offshore');$('stL').hidden=m=='lake';store.set('fishplace',place);store.set('fishprefs',{mode:m,from,to,miles:$('miles').value,head:$('head').value});
+ say('Getting tides, weather and seas for '+place.name+'…');for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',true);
+ const today=iso(new Date()),end=addD(today,15),inF=date>=today&&date<=end,a=inF?today:addD(date,-2),b=inF?end:addD(date,4),hasW=date<=end,pt=point(),wa=addD(a,-1),wb=b>end?end:b,miss=[];
+ const t=(p,n)=>p.catch(e=>{console.warn(n,e);miss.push(n);return null});
+ const tideJob=m=='lake'?null:(async()=>{const l=await near(place);if(id!=run)return null;const old=$('station').value;$('station').innerHTML=l.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${Math.round(s.d)} mi)</option>`).join('')||'<option value="">None within 60 miles</option>';if(keep&&l.some(s=>s.id==old))$('station').value=old;return l.length?tides($('station').value,a,b):null})();
+ const[tide,wx,sea,al,us]=await Promise.all([m=='lake'?null:t(tideJob,'tides'),hasW?t(weather(pt,wa,wb),'weather'):null,hasW&&LIMIT[m].sea?t(marine(pt,wa,wb),'seas'):null,date>=today&&diffD(date,today)<8?t(alerts(pt),'weather alerts'):null,t(usual(place,date),'past-year weather')]);
+ if(id!=run)return;S={place,mode:m,from,to,date,a,b,hasW,tide,wx,sea,alerts:al,usual:us,miss};
+ if(!tide&&!wx&&!us&&miss.length>2){say('No live data could be reached. If you are looking at a preview inside a chat, download this file and open it in Chrome, Edge or Safari. Otherwise check your internet connection and press Check.');return}
+ say(miss.length?'Couldn\u2019t load '+miss.join(', ')+'. The score leaves out anything missing. Press Check to try again.':'');render()}
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+let cur=null;
+function render(){const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,hide=r.noWx&&m=='offshore';for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',false);
+ $('score').textContent=hide?'?':r.score;$('word').textContent=r.word;
+ const names={weather:LIMIT[m].sea?'wind and seas':'weather',tide:'tide',time:'light',moon:'moon',season:'season',reports:'reports'},ok=Object.keys(f).filter(k=>f[k]!=null).sort((x,y)=>f[y]-f[x]);
+ $('why').textContent=`${nice(S.date)}, ${S.place.name}. ${hide?`Tide, light and moon look best from ${hr(b.s)} to ${hr(b.e)}, but don\u2019t plan a run until you have a wind and sea forecast.`:`${r.over?'Your fishing hours are over for today. The best window was':r.score<30?'Least bad window':r.late?'Best window left today':'Best window'}: ${hr(b.s)} to ${hr(b.e)}. Strongest: ${names[ok[0]]}. Weakest: ${names[ok.at(-1)]}.`}${!r.noWx&&diffD(S.date,iso(new Date()))>6?' This is more than a week out, so check again closer to the day.':''}`;
+ $('alerts').innerHTML=r.warn.map(x=>`<p>${esc(x)}</p>`).join('');
+ const w=b.w,av=k=>mean(w.map(x=>x[k]).filter(x=>x!=null)),F=[];
+ if(av('wind')!=null)F.push(['Wind',`${compass(w[w.length>>1].dir??0)} ${Math.round(av('wind'))} mph`],['Gusts',Math.round(Math.max(...w.map(x=>x.gust??0)))+' mph']);
+ if(LIMIT[m].sea&&av('sea')!=null)F.push(['Seas',av('sea').toFixed(1)+' ft'+(av('per')?' at '+Math.round(av('per'))+' s':'')]);if(av('temp')!=null)F.push(['Air',Math.round(av('temp'))+'°F']);if(av('sst')!=null)F.push(['Water',Math.round(av('sst'))+'°F']);
+ if(av('rain')!=null)F.push(['Rain chance',Math.round(Math.max(...w.map(x=>x.rain??0)))+'%']);F.push(['Moon',r.A.name]);
+ $('facts').innerHTML=F.map(x=>`<div><dt>${x[0]}</dt><dd class="num">${esc(x[1])}</dd></div>`).join('');
+ draw();
+ const ds=[];for(let d=S.a;d<=S.b;d=addD(d,1))ds.push(rate(S,d));const good=ds.filter(d=>!d.noWx),top=good.length>1?good.reduce((x,y)=>y.score>x.score?y:x):null;
+ $('daysH').textContent=top?`${nice(top.date)} scores highest`:'Days around your date';
+ $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${d.date}" aria-pressed="${d.date==S.date}">${nice(d.date,{weekday:'short'})}<span class="num">${d.noWx?'–':d.score}</span>${nice(d.date,{month:'short',day:'numeric'})}</button>`).join('');
+ const near=S.tide?.filter(t=>t.date==S.date)||[],mid=w[w.length>>1],u=S.usual,dp=av('dp');
+ const X={weather:[LIMIT[m].sea?'Weather and seas':'Weather',f.weather==null?(S.hasW?(LIMIT[m].sea?'Weather or sea data':'Weather data')+' is missing for this day.':'Forecasts only reach about 16 days out.')+(m=='offshore'?' Offshore needs both.':''):`Judged on wind${LIMIT[m].sea?' and seas':''} for ${m} fishing.`+(dp==null?'':dp<-.5?' Pressure is falling.':dp>.5?' Pressure is rising.':' Pressure is steady.')],
+ tide:['Tide',f.tide==null?'No tide data for this location.':(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${t.v.toFixed(1)} ft`).join('; ')+'. '+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
+ time:['Time of day',`Sunrise ${r.A.sun.rise==null?'–':hr(r.A.sun.rise)}, sunset ${r.A.sun.set==null?'–':hr(r.A.sun.set)}. Low light scores best.`],
+ moon:['Moon',`${r.A.name}, ${Math.round(r.A.lit*100)}% lit. Major feeding periods near ${r.A.major.filter(x=>x>=0&&x<24).map(hr).join(' and ')||'none'}. Evidence for moon effects is mixed, so it counts lightly.`],
+ season:['Season and history',(r.sea?`Typical ${nice(S.date,{month:'long'})} fishing for the ${r.sea.region}.`:'No seasonal guide for this area.')+(r.trips.length?` Includes ${r.trips.length} of your own trips.`:'')+(u?` In the past five years, this time of year averaged highs of ${Math.round(u.temp)}°F, and wind stayed under 15 mph all day ${Math.round(u.calm*100)}% of the time${m=='offshore'?' (measured at your town, not offshore)':''}.`:'')],
+ reports:['Fishing reports',r.rep.length?`Average of ${r.rep.length} recent ${r.rep.length>1?'entries':'entry'} in your log.`:'None recorded in the last 14 days, so this isn\u2019t counted. Add one below.']};
+ if(m=='lake')delete X.tide;
+ $('factors').innerHTML=Object.keys(X).map(k=>`<div class="f"><b>${X[k][0]}<br><span class="small">${f[k]==null?'Not counted':Math.round(f[k])+' of 100'}</span></b><div>${f[k]==null?'':`<div class="bar"><i style="width:${f[k]}%"></i></div>`}<p>${esc(X[k][1])}</p></div></div>`).join('');
+ $('spH').textContent=`What\u2019s usually biting in ${nice(S.date,{month:'long'})}`;
+ $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span>${x.n}</span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
+ const g=q=>'https:/\/www.google.com/search?q='+encodeURIComponent(q),st=S.place.name.split(', ')[1]||'',pt=point();
+ $('regs').href=/Florida/.test(st)?'https:/\/myfwc.com/fishing/'+(m=='lake'?'freshwater/':'saltwater/recreational/'):g(st+(m=='lake'?' freshwater':' saltwater')+' fishing regulations');
+ const mon=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ $('links').innerHTML=[[`Latest ${m} reports near ${S.place.name}`,g(`${S.place.name} ${m} fishing report ${mon}`)],['Video reports',`https:/\/www.youtube.com/results?search_query=`+encodeURIComponent(`${S.place.name} ${m} fishing report ${mon}`)],['National Weather Service forecast for this spot',`https:/\/forecast.weather.gov/MapClick.php?lat=${pt.lat}&lon=${pt.lng}`],...(m=='lake'?[]:[['Live buoy readings','https:/\/www.ndbc.noaa.gov/']])].map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('');entries()}
+function draw(){if(!cur||$('chart').hasAttribute('hidden'))return;const v=$('chart'),W=v.clientWidth,Hh=290,r=cur,A=r.A,x=h=>h/24*W,sr=A.sun.rise??6,ss=A.sun.set??18,N=W<600;v.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+ const st=(h,c)=>`<stop offset="${clamp(h/24,0,1)}" stop-color="${c}"/>`;let s=`<defs><linearGradient id="sk">${st(0,'#0b2a45')+st(sr-1.2,'#1d4668')+st(sr,'#ffb27d')+st(sr+1.8,'#a9dcec')+st(ss-1.8,'#a9dcec')+st(ss,'#ffa071')+st(ss+1.2,'#1d4668')+st(24,'#0b2a45')}</linearGradient><linearGradient id="wt" x2="0" y2="1"><stop stop-color="#168299"/><stop offset="1" stop-color="#053a49"/></linearGradient></defs><rect width="${W}" height="${Hh}" fill="url(#sk)"/>`;
+ const noon=(sr+ss)/2;s+=`<circle cx="${x(noon)}" cy="50" r="19" fill="#fff3b8"/>`;
+ const mx=x(22.3),k=Math.cos(2*Math.PI*A.phase),wax=A.phase<.5?1:0;s+=`<circle cx="${mx}" cy="42" r="15" fill="#37536b"/><path d="M${mx} 27A15 15 0 0 ${wax} ${mx} 57A${15*Math.abs(k)} 15 0 0 ${(k>0)==(wax==1)?0:1} ${mx} 27" fill="#f4f1dc"/>`;
+ const pts=[];if(S.tide)for(let h=0;h<=24;h+=.25){const t=tideAt(S.tide,S.date,h);if(t)pts.push([h,t.v])}
+ const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),y=q=>210-(q-lo)/((hi-lo)||1)*85;
+ const path=pts.length>90?`M0 ${Hh}`+pts.map(p=>`L${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('')+`L${W} ${Hh}Z`:`M0 ${Hh}V175H${W}V${Hh}Z`;
+ s+=`<path d="${path}" fill="url(#wt)"/>`;const b=r.best,a=x(b.s),e=x(b.e);
+ s+=`<rect x="${a}" y="0" width="${e-a}" height="${Hh}" fill="#ff5a1f" opacity=".2"/><path d="M${a} 0V${Hh}M${e} 0V${Hh}" stroke="#ff5a1f" stroke-width="3"/>`;
+ const T=(X,Y,t,o='')=>`<text x="${X}" y="${Y}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="Barlow,sans-serif" ${o}>${t}</text>`;
+ const bx=clamp((a+e)/2,62,W-62);s+=`<rect x="${bx-60}" y="82" width="120" height="26" rx="4" fill="#ff5a1f"/>`+T(bx,100,b.s%12||b.e%12?hr(b.s).replace(/ .m/,'')+' to '+hr(b.e):'Best hours','style="fill:#1d0700"');
+ if(pts.length>90)for(const t of S.tide.filter(t=>t.date==S.date)){const X=clamp(x(t.h),36,W-36),Y=y(t.v)+22;s+=`<circle cx="${x(t.h)}" cy="${y(t.v)}" r="4" fill="#fff"/>`+T(X,Y,(t.type=='H'?'High ':'Low ')+t.v.toFixed(1)+(N?'':' ft'))+T(X,Y+17,hr(t.h),'font-weight="400"')}else if(S.mode!='lake')s+=T(W/2,225,'No tide data here');
+ for(let h=N?6:3;h<24;h+=N?6:3)s+=T(x(h),Hh-9,hr(h),'opacity=".85"');v.innerHTML=s}
+function entries(){const l=logs().sort((a,b)=>b.date<a.date?-1:1),w={95:'Hot',75:'Good',50:'Fair',20:'Slow'};$('entries').innerHTML=l.length?l.map(e=>`<div><span><b>${esc(nice(e.date,{month:'short',day:'numeric',year:'numeric'}))}: ${w[e.rate]||''}</b> ${e.kind=='trip'?'trip':'report'}, ${esc(e.mode)}, ${esc(e.place)}${e.note?'. '+esc(e.note):''}</span><button type="button" data-x="${esc(e.id)}">Delete</button></div>`).join(''):'<p>Nothing logged yet.</p>'}
+
+/* Events */
+$('form').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('place').value.trim();if(q!=place.name){say('Finding '+q+'…');let l;try{l=await geocode(q)}catch{say('The place lookup couldn\u2019t be reached. Check your connection and try again.');return}
+ if(!l.length){say(`Couldn\u2019t find \u201c${q}\u201d. Try the nearest town or a ZIP code.`);return}$('pick').innerHTML=l.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');$('pick').list_=l;$('pickL').hidden=l.length<2;setPlace(l[0]);load()}else load(true)});
+function setPlace(p){place=p;$('place').value=p.name;$('head').value=guess(p)}
+$('pick').onchange=()=>{setPlace($('pick').list_[$('pick').value]);load()};
+$('modes').onchange=()=>load(true);for(const i of['date','from','to','station','miles','head'])$(i).onchange=()=>load(true);
+$('days').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;$('date').value=d;load(true)};
+$('gps').onclick=()=>{if(!navigator.geolocation){say('This browser can\u2019t share your location. Type a town instead.');return}say('Finding you…');navigator.geolocation.getCurrentPosition(p=>{setPlace({name:`My location (${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)})`,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});$('pickL').hidden=true;load()},()=>say('Your location wasn\u2019t shared. Type a town instead.'),{timeout:15000})};
+$('log').addEventListener('submit',e=>{e.preventDefault();const l=logs();l.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:$('l-kind').value,date:$('l-date').value,rate:+$('l-rate').value,note:$('l-note').value.trim(),mode:mode(),place:place.name,lat:place.lat,lng:place.lng});if(store.set('fishlog',l)){$('l-note').value='';$('logmsg').textContent='Saved. The score is updated.';render()}else $('logmsg').textContent='This browser blocked saving, so the entry was not kept.'});
+$('entries').onclick=e=>{const x=e.target.dataset.x;if(x){store.set('fishlog',logs().filter(q=>q.id!=x));render()}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(logs(),null,1)],{type:'application/json'}));a.download='fishing-log.json';a.click()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n)||!n.every(q=>q.id&&/^\d{4}-\d\d-\d\d$/.test(q.date)&&isFinite(q.rate)&&isFinite(q.lat)&&isFinite(q.lng)&&WEIGHT[q.mode]))throw 0;const m=new Map([...logs(),...n].map(q=>[q.id,q]));store.set('fishlog',[...m.values()]);$('logmsg').textContent='Log restored.';render()}catch{$('logmsg').textContent='That file isn\u2019t a fishing log backup.'}e.target.value=''};
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+load();
+}
+</script></body></html>
