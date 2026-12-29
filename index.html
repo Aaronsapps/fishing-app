@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fishing day check</title>
-<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake to get a score, the best hours, a tide chart and the reasons behind the score.">
+<meta name="claude:search" content="A fishing forecast tool. Enter a location, a date and beach, pier, inshore, offshore or lake and a target fish to get a score, places to try, the best hours, a tide chart and the reasons behind the score.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04222b);--ink:light-dark(#08303b,#e9f5f6);--soft:light-dark(#4b6a73,#a3c1c8);--line:light-dark(#c9dade,#1d4753);--field:light-dark(#fff,#0a303b);--sea:#075063;--hot:#ff5a1f;--link:light-dark(#075063,#8fdbe6)}
@@ -48,6 +48,7 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 <button class="go" id="go">Check</button>
 </form>
 <div class="extra">
+<label>Target fish<select id="target"><option value="">Any fish</option></select></label>
 <label id="pickL" hidden>Which place?<select id="pick"></select></label>
 <label id="stL">Tide station<select id="station"></select></label>
 <label class="off">Distance out<select id="miles"><option value="10">10 miles</option><option value="20" selected>20 miles</option><option value="40">40 miles</option><option value="60">60 miles</option></select></label>
@@ -82,6 +83,12 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 @media(max-width:560px){.f{grid-template-columns:1fr}}
 </style>
 <div class="wrap">
+<style>
+#mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;margin:0 0 6px;max-width:560px}#mon div{text-align:center;font-size:13px}
+#mon i{display:block;background:var(--line);border-radius:3px 3px 0 0;margin-bottom:4px}#mon .on{font-weight:600}#mon .on i{background:var(--hot)}
+#spots div{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}#spots span{flex:1}#spots button{width:auto}
+</style>
+<section id="tg" hidden><h2 id="tgH"></h2><p id="tgHow"></p><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
 <section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">A dash means there's no weather forecast yet or not enough data to score.</p></section>
 <section><h2>What went into the score</h2><div id="factors"></div></section>
 <section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
@@ -98,8 +105,9 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 <div><h2>Add a report or a trip</h2><form id="log">
 <label>What is it?<select id="l-kind"><option value="report">Report I read</option><option value="trip">My own trip</option></select></label>
 <label>Date<input type="date" id="l-date" required></label>
+<label class="w">Fish<select id="l-fish"></select></label>
 <label class="w">How was the fishing?<select id="l-rate"><option value="95">Hot</option><option value="75" selected>Good</option><option value="50">Fair</option><option value="20">Slow</option></select></label>
-<label class="w">Notes<input id="l-note" maxlength="200" placeholder="Species, bait, depth"></label>
+<label class="w">Notes<input id="l-note" maxlength="200" placeholder="Bait, depth, size"></label>
 <button class="w">Save</button></form></div></section>
 <section><h2>Your log</h2><div id="entries"></div><p class="small">Saved only in this browser. Your own trips from the same time of year feed the history score.</p>
 <div class="row"><button type="button" id="save">Back up log</button><button type="button" id="load">Restore log</button><input type="file" id="file" accept=".json" hidden></div><p class="small" id="logmsg" role="status"></p></section>
@@ -128,11 +136,82 @@ const FISH={
 'Florida and Gulf Coast lakes':['Largemouth bass|l|333322111223','Black crappie|l|333211111123','Bluegill|l|112333322211','Redear sunfish|l|112333222111','Channel catfish|l|112333333211','Bowfin|l|122333332211','Chain pickerel|l|332111111233'],
 'southern lakes':['Largemouth bass|l|123333222321','Spotted bass|l|123332222321','Crappie|l|223332112332','Bluegill|l|111233332211','Channel catfish|l|111233333211','Blue catfish|l|333222222233','Striped bass|l|222332112332','White bass|l|123331111221'],
 'northern and western lakes':['Largemouth bass|l|000123333210','Smallmouth bass|l|000123223310','Walleye|l|221233222332','Northern pike|l|221233222332','Yellow perch|l|332222222233','Bluegill|l|221233332112','Lake trout|l|222332111222','Rainbow trout|l|111333212332'],
-'Southeast Atlantic':['Redfish|bpi|222222233332','Speckled trout|pi|332232112333','Flounder|bpi|111222233332','Sheepshead|pi|333211111123','Black drum|bpi|233322111222','Whiting|bp|333322112233','Pompano|bp|112332112321','Bluefish|bp|122321112332','Tarpon|bpi|000012333100','Spanish mackerel|bpo|001332233210','King mackerel|po|111223332222','Black sea bass|o|333222111233','Wahoo|o|332221112233','Mahi-mahi|o|111233211111','Cobia|po|012332111110','Blackfin tuna|o|222332112222','Triggerfish|o|222222222222'],
+'Southeast Atlantic':['Redfish|bpi|222222233332','Speckled trout|pi|332232112333','Flounder|bpi|111222233332','Sheepshead|pi|333211111123','Black drum|bpi|233322111222','Whiting|bp|333322112233','Pompano|bp|112332112321','Bluefish|bp|122321112332','Tarpon|bpi|000012333100','Spanish mackerel|bpo|001332233210','King mackerel|po|111223332222','Black sea bass|o|333222111233','Wahoo|o|332221112233','Mahi-mahi|o|111233211111','Cobia|po|012332111110','Blackfin tuna|o|222332112222','Triggerfish|o|222222222222','Sailfish|o|111122333211','Greater amberjack|o|222332222222','Vermilion snapper|o|222222222222','Red snapper|o|222222222222','Gag grouper|o|222222222233'],
 'South Florida':['Snook|bpi|112233122321','Tarpon|bpi|112333221221','Pompano|bp|333321111233','Spanish mackerel|bp|333210001233','Permit|bi|112323222211','Bonefish|i|112333222322','Jack crevalle|bpi|222333222222','Mangrove snapper|pi|111223333211','Sailfish|o|333332111233','Mahi-mahi|o|111233322111','Blackfin tuna|o|222333222222','King mackerel|po|332233221223','Yellowtail snapper|o|222333333222'],
 'Gulf Coast':['Redfish|bpi|222222233332','Speckled trout|bpi|222333222332','Flounder|bpi|011222223331','Sheepshead|pi|333311111123','Pompano|bp|113332111321','Whiting|bp|333322111222','Spanish mackerel|bp|001333222310','King mackerel|po|001333333210','Cobia|po|012332222110','Red grouper|o|222222222222','Mahi-mahi|o|000123332100','Blackfin tuna|o|222222222333','Mangrove snapper|io|111123332111'],
 'Northeast and Mid-Atlantic':['Striped bass|bpi|101333212332','Bluefish|bp|000123333310','Fluke|bpi|000023332000','Tautog|pi|100321001332','Scup|pi|000023333200','Weakfish|bpi|000132222210','Black sea bass|o|110022223332','Bluefin tuna|o|111113333332','Yellowfin tuna|o|000013333100','Mahi-mahi|o|000001333100'],
 'Pacific Coast':['Surfperch|b|333322221123','Halibut|bpi|112333332111','Mackerel|p|111223333221','Rockfish|o|111233333332','Lingcod|o|111222223332','Yellowtail|o|011233333211','Salmon|o|000123333210','Sand bass|io|111123333211']};
+/* Target fish: [where and how, comfortable surface water low and high in °F (0 = not used), typical miles out in the Southeast Atlantic] */
+const HOW={
+'Redfish':['Work creek mouths, oyster bars and docks on moving water. From the beach, fish the deeper cuts between sandbars.',60,86],
+'Speckled trout':['Look for grass edges, creek mouths and deeper channel bends. Low light is best.',58,82],
+'Flounder':['Drag bait slowly along the bottom at inlets, creek mouths, docks and drop-offs.',56,80],
+'Sheepshead':['Fish tight to pilings, bridges, jetties and rocks with fiddler crabs or shrimp.',55,78],
+'Black drum':['Soak shrimp or crab on the bottom near bridges, docks and deeper holes.',55,82],
+'Whiting':['Fish small pieces of shrimp close in, in the trough just past the breaking waves.',58,82],
+'Pompano':['Fish sand fleas or clams in clean, moving water around sandbar cuts.',65,82],
+'Bluefish':['Look for birds and bait near inlets, piers and the surf. Use a leader they can\u2019t bite through.',58,78],
+'Tarpon':['Follow the bait schools along beaches, inlets and passes. Usually catch and release.',75,88],
+'Spanish mackerel':['Cast or troll small, fast lures around bait schools near beaches and inlets.',68,85,10],
+'King mackerel':['Slow-troll live bait over reefs, wrecks and bait schools in roughly 40 to 120 ft.',68,82,20],
+'Black sea bass':['Drop cut bait on reefs, wrecks and hard bottom in roughly 60 to 120 ft.',0,0,20],
+'Wahoo':['High-speed troll or pull ballyhoo along ledges and drop-offs in roughly 120 to 300 ft.',72,82,60],
+'Mahi-mahi':['Troll weed lines, floating debris and color changes, usually in 100 ft or deeper.',75,85,60],
+'Cobia':['Check buoys, wrecks and rays, and keep a jig or eel ready to cast.',68,82,10],
+'Blackfin tuna':['Troll small lures or feathers along ledges at first and last light, roughly 120 to 300 ft.',70,83,60],
+'Triggerfish':['Use small, strong hooks and squid over reefs and ledges in roughly 70 to 150 ft.',0,0,40],
+'Sailfish':['Troll ballyhoo or fish live bait along color changes and bait schools, roughly 90 to 300 ft.',74,84,40],
+'Greater amberjack':['Drop live bait or heavy jigs on tall wrecks and ledges. Seasons change, so check before keeping any.',0,0,40],
+'Vermilion snapper':['Drop small baits over ledges and live bottom in roughly 90 to 200 ft.',0,0,40],
+'Red snapper':['Found on reefs and ledges in roughly 70 to 200 ft. The Atlantic season has often been closed or only a few days, so check before keeping any.',0,0,40],
+'Gag grouper':['Fish live bait tight to ledges, wrecks and rocks. Atlantic grouper has a closed season early in the year, so check before keeping any.',0,0,40],
+'Snook':['Fish live bait or lures at inlets, docks, bridges and mangroves on moving water.',70,88],
+'Permit':['Drift live crabs near inlets, wrecks, jetties and flats.',72,86],
+'Bonefish':['Sight-cast shrimp or small jigs on shallow flats.',70,86],
+'Jack crevalle':['Throw fast lures at bait schools near seawalls, inlets and beaches.',68,88],
+'Mangrove snapper':['Use light line and small live bait around docks, bridges, mangroves and reefs.',70,88],
+'Yellowtail snapper':['Anchor up-current of a reef and chum, roughly 40 to 120 ft.',72,86],
+'Red grouper':['Bottom-fish hard bottom and potholes. Check for closed seasons.',0,0],
+'Striped bass':['Follow bait around points, rips and drop-offs in low light.',48,70],
+'Fluke':['Drift bucktails or bait along sandy channel edges and inlets.',56,75],
+'Tautog':['Fish crabs tight to rocks, jetties and wrecks.',0,0],
+'Scup':['Use small baits over rocks, wrecks and pier pilings.',0,0],
+'Weakfish':['Work channel edges and holes in low light.',56,76],
+'Bluefin tuna':['Look for bait, birds and whales near humps and ledges. Permits are required.',50,72],
+'Yellowfin tuna':['Troll or chunk around canyon edges and temperature breaks.',68,82],
+'Surfperch':['Fish sand crabs or small grubs in troughs and holes close to the beach.',0,0],
+'Halibut':['Drift or slowly retrieve bait over sand near structure.',0,0],
+'Mackerel':['Cast small multi-hook rigs from the pier around bait schools.',0,0],
+'Rockfish':['Drop bait or jigs on deep rocky reefs. Check depth limits and closures.',0,0],
+'Lingcod':['Bounce heavy jigs or live bait on rocky bottom. Check depth limits and closures.',0,0],
+'Yellowtail':['Fish live bait or jigs around kelp paddies, islands and high spots.',60,74],
+'Salmon':['Troll around bait schools and temperature breaks. Seasons change often, so check first.',48,60],
+'Sand bass':['Fish plastics or bait near the bottom around structure and sand edges.',0,0],
+'Largemouth bass':['Work grass edges, docks, brush and drop-offs. Fish shallower in spring and in low light.'],
+'Smallmouth bass':['Fish rocky points, gravel and current edges.'],'Spotted bass':['Fish rocky points, bluffs and deeper docks.'],
+'Black crappie':['Use minnows or small jigs around brush, docks and deeper open water in the cold months.'],'Crappie':['Use minnows or small jigs around brush and docks.'],
+'Bluegill':['Use worms or crickets near shallow beds, docks and shade.'],'Redear sunfish':['Fish worms on the bottom near shell beds and grass.'],
+'Channel catfish':['Fish cut or prepared bait on the bottom near channels and holes, especially at night.'],'Blue catfish':['Fish fresh cut bait along river channels and deep ledges.'],
+'Bowfin':['Fish cut bait or lures in weedy, shallow backwaters.'],'Chain pickerel':['Cast spoons or spinners along weed edges.'],'White bass':['Watch for surface feeding and follow spring runs into creeks.'],
+'Walleye':['Jig or troll near points, reefs and drop-offs in low light.'],'Northern pike':['Cast large lures along weed edges.'],'Yellow perch':['Use minnows or worms near weed edges and mid-depth flats.'],
+'Lake trout':['Fish deep and cold in summer, shallower in spring and fall.'],'Rainbow trout':['Fish near inlets, dams and cool, deep water.']};
+/* Well-known public fishing areas: name, latitude, longitude, modes, fish. Add your own here. */
+const SPOTS=[
+['St. Augustine Inlet and Vilano',29.915,-81.29,'bi','Redfish,Flounder,Bluefish,Black drum,Whiting,Sheepshead,Tarpon,Pompano'],
+['Matanzas Inlet',29.715,-81.228,'bi','Redfish,Flounder,Speckled trout,Bluefish,Whiting,Pompano,Black drum,Sheepshead'],
+['Guana River area',30.02,-81.33,'i','Redfish,Speckled trout,Flounder,Black drum'],
+['Mayport and the St. Johns River jetties',30.398,-81.39,'i','Redfish,Sheepshead,Black drum,Flounder,Tarpon,Speckled trout'],
+['Ponce Inlet',29.08,-80.92,'bi','Redfish,Flounder,Sheepshead,Black drum,Bluefish,Whiting,Pompano,Tarpon'],
+['Mosquito Lagoon',28.8,-80.8,'i','Redfish,Speckled trout,Black drum'],
+['St. Johns County Ocean Pier',29.857,-81.264,'p','Whiting,Sheepshead,Bluefish,Pompano,Black drum,Spanish mackerel,Redfish,Flounder'],
+['Jacksonville Beach Pier',30.294,-81.389,'p','Whiting,Sheepshead,Bluefish,Pompano,Black drum,Spanish mackerel,King mackerel,Redfish,Flounder,Tarpon,Cobia'],
+['Sebastian Inlet',27.86,-80.446,'bpi','Snook,Tarpon,Pompano,Spanish mackerel,Jack crevalle,Mangrove snapper,Redfish,Flounder,Bluefish,Sheepshead,Black drum'],
+['Crescent Lake',29.46,-81.51,'l','Black crappie,Largemouth bass,Channel catfish,Bluegill'],
+['Lake George',29.28,-81.6,'l','Largemouth bass,Black crappie,Bluegill,Redear sunfish,Channel catfish'],
+['Rodman Reservoir',29.52,-81.83,'l','Largemouth bass,Black crappie,Channel catfish,Bluegill,Bowfin,Chain pickerel'],
+['Orange Lake',29.46,-82.17,'l','Largemouth bass,Black crappie,Bluegill,Redear sunfish'],
+['Lake Tohopekaliga',28.2,-81.39,'l','Largemouth bass,Black crappie,Bluegill,Redear sunfish,Channel catfish'],
+['Lake Okeechobee',26.95,-80.85,'l','Largemouth bass,Black crappie,Bluegill,Redear sunfish,Channel catfish']];
 const lakes=(a,o)=>a<24||a>49.5||o<-125||o>-66?null:a<31.2&&o>-98.5?'Florida and Gulf Coast lakes':a<37&&o>-103?'southern lakes':'northern and western lakes';
 const region=(a,o)=>{if(a<24||a>49||o<-126||o>-66)return null;if(o<-115)return'Pacific Coast';if(a>=36.5&&o>-78)return'Northeast and Mid-Atlantic';if(a<=28&&o>-81.2||a<26)return'South Florida';if(o>-81.9&&a<36.5||o>-79&&a<37||a>30.6&&o>-82)return'Southeast Atlantic';if(a<31.2&&o>=-98.5)return'Gulf Coast';return null};
 /* ------------------------------------------------------------------------- */
@@ -189,15 +268,16 @@ function hourAt(S,date,h,A){const k=date+'T'+p2(h),W=S.wx,m=S.mode,L=LIMIT[m],o=
  const n=Math.min(...[A.sun.rise,A.sun.set].filter(x=>x!=null).map(x=>Math.abs(h+.5-x)),12),day=h+.5>A.sun.rise&&h+.5<A.sun.set;o.time=n<=1?100:day?clamp(100-18*(n-1),50):{beach:60,pier:65,inshore:50,offshore:20}[m];
  const mj=Math.min(...A.major.map(x=>Math.abs(x-h-.5)),12),mn=Math.min(...A.minor.map(x=>Math.abs(x-h-.5)),12),ph=60+40*Math.cos(4*Math.PI*A.phase);o.moon=.5*ph+.5*(mj<=1?100:mn<=.6?85:40);
  const w=WEIGHT[m];let a=0,b=0;for(const f of['weather','tide','time','moon'])if(o[f]!=null){a+=o[f]*w[f];b+=w[f]}o.total=a/b;return o}
-function seasonFor(S,date){const r=(S.mode=='lake'?lakes:region)(S.place.lat,S.place.lng);if(!r)return null;const mo=+date.slice(5,7)-1,c=S.mode[0];const list=FISH[r].map(x=>x.split('|')).filter(x=>x[1].includes(c)).map(x=>({n:x[0],s:+x[2][mo]})).sort((a,b)=>b.s-a.s);return{region:r,list,score:mean(list.slice(0,4).map(x=>[5,40,70,100][x.s]))}}
+function seasonFor(S,date){const r=(S.mode=='lake'?lakes:region)(S.place.lat,S.place.lng);if(!r)return null;const mo=+date.slice(5,7)-1,c=S.mode[0];const list=FISH[r].map(x=>x.split('|')).filter(x=>x[1].includes(c)).map(x=>({n:x[0],s:+x[2][mo],m:x[2]})).sort((a,b)=>b.s-a.s);return{region:r,list,score:mean(list.slice(0,4).map(x=>[5,40,70,100][x.s]))}}
 const logs=()=>{const l=store.get('fishlog',[]);return Array.isArray(l)?l:[]};
 const mine=S=>logs().filter(e=>e.mode==S.mode&&dist(S.place.lat,S.place.lng,e.lat,e.lng)<40);
-function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-midnight(date,S.place.tz))/36e5),late=date==today&&nowH>S.from,over=late&&S.to-nowH<2,start=late&&!over?nowH:S.from,A=astro(date,S.place),H=[...Array(24)].map((_,h)=>hourAt(S,date,h,A)),m=S.mode,n=Math.min(LIMIT[m].hours,S.to-start),W=WEIGHT[m];
+function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-midnight(date,S.place.tz))/36e5),late=date==today&&nowH>S.from,over=late&&S.to-nowH<2,start=late&&!over?nowH:S.from,A=astro(date,S.place),H=[...Array(24)].map((_,h)=>hourAt(S,date,h,A)),m=S.mode,n=Math.min(LIMIT[m].hours,S.to-start),W={...WEIGHT[m]};
  let best=null;for(let s=start;s+n<=S.to;s++){const w=H.slice(s,s+n),v=mean(w.map(x=>x.total))-(w.some(x=>x.code>=95)?30:0);if(!best||v>best.v+.01)best={v,s,e:s+n,w}}
  const r={date,A,H,best,over,late,f:{},warn:[],cap:100},f=r.f;
  for(const k of['weather','tide','time','moon']){const v=best.w.map(x=>x[k]).filter(x=>x!=null);f[k]=v.length==n?mean(v):null}
- const sea=seasonFor(S,date),my=mine(S),trips=my.filter(e=>{const g=Math.abs(diffD('2023'+e.date.slice(4).replace('02-29','02-28'),'2023'+date.slice(4).replace('02-29','02-28')));return e.kind=='trip'&&e.date<date&&Math.min(g,365-g)<=30});
- r.sea=sea;r.trips=trips;const ts=mean(trips.map(e=>e.rate)),tw=Math.min(.6,trips.length*.15);f.season=ts==null?sea?.score??null:sea?sea.score*(1-tw)+ts*tw:ts;
+ const sea=seasonFor(S,date),tg=S.target&&sea?.list.find(x=>x.n==S.target)||null,my=mine(S).filter(e=>!tg||!e.fish||e.fish==tg.n),trips=my.filter(e=>{const g=Math.abs(diffD('2023'+e.date.slice(4).replace('02-29','02-28'),'2023'+date.slice(4).replace('02-29','02-28')));return e.kind=='trip'&&e.date<date&&Math.min(g,365-g)<=30});
+ r.sea=sea;r.trips=trips;r.tg=tg;let ss=sea?.score??null;if(tg){W.season*=2;ss=[5,40,70,100][tg.s];r.cap=[35,58,100,100][tg.s];const h=HOW[tg.n],w=best.w.map(x=>x.sst).filter(x=>x!=null);if(h?.[1]&&w.length){r.sst=mean(w);const off=Math.max(h[1]-r.sst,r.sst-h[2],0);r.off=off;ss=.6*ss+.4*clamp(100-8*off,10)}}
+ const ts=mean(trips.map(e=>e.rate)),tw=Math.min(.6,trips.length*.15);f.season=ts==null?ss:ss!=null?ss*(1-tw)+ts*tw:ts;
  const ref=date<today?date:today;r.rep=diffD(date,ref)<=14?my.filter(e=>{const g=diffD(ref,e.date);return g>=0&&g<=14&&(e.kind=='report'||e.date!=date)}):[];f.reports=mean(r.rep.map(e=>e.rate));
  let a=0,b=0;for(const k in W)if(f[k]!=null){a+=f[k]*W[k];b+=W[k]}r.score=a/b;
  r.noWx=f.weather==null;
@@ -216,6 +296,7 @@ const prefs=store.get('fishprefs',{});
 $('from').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h}">${hr(h)}</option>`).join('');
 $('to').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h+1}">${h==23?'Midnight':hr(h+1)}</option>`).join('');
 $('from').value=prefs.from??5;$('to').value=prefs.to??20;$('miles').value=prefs.miles??20;$('m-'+(WEIGHT[prefs.mode]?prefs.mode:'offshore')).checked=true;
+const targets=prefs.targets&&typeof prefs.targets=='object'?prefs.targets:{};
 $('place').value=place.name;$('date').value=$('l-date').value=iso(new Date());
 const guess=p=>p.lng<-115?270:p.lat<31&&p.lng<-81.6?(p.lat>29&&p.lng>-95?180:p.lng<-95?90:270):90;
 $('head').value=prefs.head??guess(place);
@@ -224,28 +305,40 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 function point(){if(mode()!='offshore')return place;const d=+$('miles').value/69.05,b=$('head').value*R;return{...place,lat:+(place.lat+d*Math.cos(b)).toFixed(4),lng:+(place.lng+d*Math.sin(b)/Math.cos(place.lat*R)).toFixed(4)}}
 async function load(keep){const id=++run,date=$('date').value,from=+$('from').value,to=+$('to').value,m=mode();if(!date)return;
  if(to<=from+1){say('Pick an end time at least two hours after the start.');return}
- document.querySelectorAll('.off').forEach(e=>e.hidden=m!='offshore');$('stL').hidden=m=='lake';store.set('fishplace',place);store.set('fishprefs',{mode:m,from,to,miles:$('miles').value,head:$('head').value});
+ document.querySelectorAll('.off').forEach(e=>e.hidden=m!='offshore');$('stL').hidden=m=='lake';store.set('fishplace',place);store.set('fishprefs',{mode:m,from,to,miles:$('miles').value,head:$('head').value,targets});
  say('Getting tides, weather and seas for '+place.name+'…');for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',true);
  const today=iso(new Date()),end=addD(today,15),inF=date>=today&&date<=end,a=inF?today:addD(date,-2),b=inF?end:addD(date,4),hasW=date<=end,pt=point(),wa=addD(a,-1),wb=b>end?end:b,miss=[];
  const t=(p,n)=>p.catch(e=>{console.warn(n,e);miss.push(n);return null});
  const tideJob=m=='lake'?null:(async()=>{const l=await near(place);if(id!=run)return null;const old=$('station').value;$('station').innerHTML=l.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${Math.round(s.d)} mi)</option>`).join('')||'<option value="">None within 60 miles</option>';if(keep&&l.some(s=>s.id==old))$('station').value=old;return l.length?tides($('station').value,a,b):null})();
  const[tide,wx,sea,al,us]=await Promise.all([m=='lake'?null:t(tideJob,'tides'),hasW?t(weather(pt,wa,wb),'weather'):null,hasW&&LIMIT[m].sea?t(marine(pt,wa,wb),'seas'):null,date>=today&&diffD(date,today)<8?t(alerts(pt),'weather alerts'):null,t(usual(place,date),'past-year weather')]);
- if(id!=run)return;S={place,mode:m,from,to,date,a,b,hasW,tide,wx,sea,alerts:al,usual:us,miss};
+ if(id!=run)return;S={place,mode:m,from,to,date,a,b,hasW,tide,wx,sea,alerts:al,usual:us,miss,target:targets[m]||''};
  if(!tide&&!wx&&!us&&miss.length>2){say('No live data could be reached. If you are looking at a preview inside a chat, download this file and open it in Chrome, Edge or Safari. Otherwise check your internet connection and press Check.');return}
  say(miss.length?'Couldn\u2019t load '+miss.join(', ')+'. The score leaves out anything missing. Press Check to try again.':'');render()}
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
 let cur=null;
-function render(){const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,hide=r.noWx&&m=='offshore';for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',false);
+function fishList(){const l=seasonFor(S,S.date)?.list||[],w=['rare','slow','good','peak'],o=l.map(x=>`<option value="${x.n}">${x.n} (${w[x.s]})</option>`).join('');if(!l.some(x=>x.n==S.target))S.target='';
+ $('target').innerHTML='<option value="">Any fish</option>'+o;$('target').value=S.target;$('l-fish').innerHTML='<option value="">Mixed or not sure</option>'+l.map(x=>`<option>${x.n}</option>`).join('');$('l-fish').value=S.target}
+function targetPanel(r){const t=r.tg;$('tg').hidden=!t;if(!t)return;const m=S.mode,h=HOW[t.n]||[''],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mo=+S.date.slice(5,7)-1,low=t.n[0].toLowerCase()+t.n.slice(1),name=/^(Spanish)/.test(t.n)?t.n:low;
+ $('tgH').textContent='Where to try for '+name;$('tgHow').textContent=h[0];
+ $('mon').innerHTML=M.map((x,i)=>`<div class="${i==mo?'on':''}"><i style="height:${6+16*t.m[i]}px"></i>${x[0]}</div>`).join('');$('mon').setAttribute('aria-label',t.n+' season by month');
+ const alt=r.sea.list.filter(x=>x.s>t.s&&!/grouper|Red snapper|amberjack/.test(x.n)).slice(0,3).map(x=>x.n),pk=Math.max(...t.m),best=M.filter((_,i)=>+t.m[i]==pk);
+ $('monT').textContent=(best.length>9?'Available most of the year here.':'Usually best: '+best.join(', ')+'.')+(t.s<2&&alt.length?` ${M[mo]} is ${t.s?'slow':'rarely good'} for ${name}. Better bets now: ${alt.join(', ')}.`:'')+(r.sst!=null?` Forecast surface water is ${Math.round(r.sst)}°F${r.off>0?`, ${r.sst<h[1]?'cooler':'warmer'} than this fish usually likes (${h[1]} to ${h[2]}°F)`:', in its usual range'}.`:'');
+ const q=n=>'https:/\/www.google.com/maps/search/'+encodeURIComponent(n);let H='';
+ if(m=='offshore'){const d=r.sea.region=='Southeast Atlantic'?h[3]:null;if(d)H=`<div><span>Typical run here: about ${d} miles out</span>${+$('miles').value==d?'<b>Set now</b>':`<button type="button" data-mi="${d}">Check ${d} miles</button>`}</div>`;H+=`<div><span><a href="https:/\/www.google.com/search?q=${encodeURIComponent('public artificial reef coordinates near '+S.place.name)}" target="_blank" rel="noopener">Find public reef coordinates near ${esc(S.place.name)}</a></span></div>`}
+ else{const l=SPOTS.map((x,i)=>({i,n:x[0],d:dist(S.place.lat,S.place.lng,x[1],x[2]),ok:x[3].includes(m[0])&&x[4].split(',').includes(t.n)})).filter(x=>x.ok&&x.d<90).sort((a,b)=>a.d-b.d).slice(0,3);
+  H=l.map(x=>`<div><span><b>${esc(x.n)}</b>, ${Math.round(x.d)<1?'here':Math.round(x.d)+' miles away'}</span>${S.place.name==x.n?'<b>Set now</b>':`<button type="button" data-sp="${x.i}">Check it</button>`}</div>`).join('')+`<div><span><a href="${q({beach:'beach access fishing',pier:'fishing pier',inshore:'boat ramp or fishing access',lake:'fishing lake'}[m]+' near '+S.place.name)}" target="_blank" rel="noopener">${l.length?'More places':'Find places'} on the map</a></span></div>`}
+ $('spots').innerHTML=H}
+function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,hide=r.noWx&&m=='offshore';for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',false);
  $('score').textContent=hide?'?':r.score;$('word').textContent=r.word;
- const names={weather:LIMIT[m].sea?'wind and seas':'weather',tide:'tide',time:'light',moon:'moon',season:'season',reports:'reports'},ok=Object.keys(f).filter(k=>f[k]!=null).sort((x,y)=>f[y]-f[x]);
- $('why').textContent=`${nice(S.date)}, ${S.place.name}. ${hide?`Tide, light and moon look best from ${hr(b.s)} to ${hr(b.e)}, but don\u2019t plan a run until you have a wind and sea forecast.`:`${r.over?'Your fishing hours are over for today. The best window was':r.score<30?'Least bad window':r.late?'Best window left today':'Best window'}: ${hr(b.s)} to ${hr(b.e)}. Strongest: ${names[ok[0]]}. Weakest: ${names[ok.at(-1)]}.`}${!r.noWx&&diffD(S.date,iso(new Date()))>6?' This is more than a week out, so check again closer to the day.':''}`;
+ const tgn=r.tg?r.tg.n:'',names={weather:LIMIT[m].sea?'wind and seas':'weather',tide:'tide',time:'light',moon:'moon',season:tgn?tgn+' season':'season',reports:'reports'},ok=Object.keys(f).filter(k=>f[k]!=null).sort((x,y)=>f[y]-f[x]);
+ $('why').textContent=`${nice(S.date)}, ${S.place.name}. ${hide?`Tide, light and moon look best from ${hr(b.s)} to ${hr(b.e)}, but don\u2019t plan a run until you have a wind and sea forecast.`:`${r.over?'Your fishing hours are over for today. The best window was':r.score<30?'Least bad window':r.late?'Best window left today':'Best window'}: ${hr(b.s)} to ${hr(b.e)}. Strongest: ${names[ok[0]]}. Weakest: ${names[ok.at(-1)]}.`}${!r.noWx&&diffD(S.date,iso(new Date()))>6?' This is more than a week out, so check again closer to the day.':''}${r.tg&&r.tg.s<2?` It\u2019s ${r.tg.s?'a slow month':'the wrong time of year'} for ${tgn}, which holds the score down.`:''}`;
  $('alerts').innerHTML=r.warn.map(x=>`<p>${esc(x)}</p>`).join('');
  const w=b.w,av=k=>mean(w.map(x=>x[k]).filter(x=>x!=null)),F=[];
  if(av('wind')!=null)F.push(['Wind',`${compass(w[w.length>>1].dir??0)} ${Math.round(av('wind'))} mph`],['Gusts',Math.round(Math.max(...w.map(x=>x.gust??0)))+' mph']);
  if(LIMIT[m].sea&&av('sea')!=null)F.push(['Seas',av('sea').toFixed(1)+' ft'+(av('per')?' at '+Math.round(av('per'))+' s':'')]);if(av('temp')!=null)F.push(['Air',Math.round(av('temp'))+'°F']);if(av('sst')!=null)F.push(['Water',Math.round(av('sst'))+'°F']);
  if(av('rain')!=null)F.push(['Rain chance',Math.round(Math.max(...w.map(x=>x.rain??0)))+'%']);F.push(['Moon',r.A.name]);
  $('facts').innerHTML=F.map(x=>`<div><dt>${x[0]}</dt><dd class="num">${esc(x[1])}</dd></div>`).join('');
- draw();
+ targetPanel(r);draw();
  const ds=[];for(let d=S.a;d<=S.b;d=addD(d,1))ds.push(rate(S,d));const good=ds.filter(d=>!d.noWx),top=good.length>1?good.reduce((x,y)=>y.score>x.score?y:x):null;
  $('daysH').textContent=top?`${nice(top.date)} scores highest`:'Days around your date';
  $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${d.date}" aria-pressed="${d.date==S.date}">${nice(d.date,{weekday:'short'})}<span class="num">${d.noWx?'–':d.score}</span>${nice(d.date,{month:'short',day:'numeric'})}</button>`).join('');
@@ -254,7 +347,7 @@ function render(){const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,hide=r.noWx
  tide:['Tide',f.tide==null?'No tide data for this location.':(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${t.v.toFixed(1)} ft`).join('; ')+'. '+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
  time:['Time of day',`Sunrise ${r.A.sun.rise==null?'–':hr(r.A.sun.rise)}, sunset ${r.A.sun.set==null?'–':hr(r.A.sun.set)}. Low light scores best.`],
  moon:['Moon',`${r.A.name}, ${Math.round(r.A.lit*100)}% lit. Major feeding periods near ${r.A.major.filter(x=>x>=0&&x<24).map(hr).join(' and ')||'none'}. Evidence for moon effects is mixed, so it counts lightly.`],
- season:['Season and history',(r.sea?`Typical ${nice(S.date,{month:'long'})} fishing for the ${r.sea.region}.`:'No seasonal guide for this area.')+(r.trips.length?` Includes ${r.trips.length} of your own trips.`:'')+(u?` In the past five years, this time of year averaged highs of ${Math.round(u.temp)}°F, and wind stayed under 15 mph all day ${Math.round(u.calm*100)}% of the time${m=='offshore'?' (measured at your town, not offshore)':''}.`:'')],
+ season:['Season and history',(r.tg?`${r.tg.n}: ${['rare','slow','good','peak'][r.tg.s]} in ${nice(S.date,{month:'long'})}${r.sst!=null?', adjusted for water temperature':''}.`:r.sea?`Typical ${nice(S.date,{month:'long'})} fishing for the ${r.sea.region}.`:'No seasonal guide for this area.')+(r.trips.length?` Includes ${r.trips.length} of your own trips.`:'')+(u?` In the past five years, this time of year averaged highs of ${Math.round(u.temp)}°F, and wind stayed under 15 mph all day ${Math.round(u.calm*100)}% of the time${m=='offshore'?' (measured at your town, not offshore)':''}.`:'')],
  reports:['Fishing reports',r.rep.length?`Average of ${r.rep.length} recent ${r.rep.length>1?'entries':'entry'} in your log.`:'None recorded in the last 14 days, so this isn\u2019t counted. Add one below.']};
  if(m=='lake')delete X.tide;
  $('factors').innerHTML=Object.keys(X).map(k=>`<div class="f"><b>${X[k][0]}<br><span class="small">${f[k]==null?'Not counted':Math.round(f[k])+' of 100'}</span></b><div>${f[k]==null?'':`<div class="bar"><i style="width:${f[k]}%"></i></div>`}<p>${esc(X[k][1])}</p></div></div>`).join('');
@@ -277,7 +370,7 @@ function draw(){if(!cur||$('chart').hasAttribute('hidden'))return;const v=$('cha
  const bx=clamp((a+e)/2,62,W-62);s+=`<rect x="${bx-60}" y="82" width="120" height="26" rx="4" fill="#ff5a1f"/>`+T(bx,100,b.s%12||b.e%12?hr(b.s).replace(/ .m/,'')+' to '+hr(b.e):'Best hours','style="fill:#1d0700"');
  if(pts.length>90)for(const t of S.tide.filter(t=>t.date==S.date)){const X=clamp(x(t.h),36,W-36),Y=y(t.v)+22;s+=`<circle cx="${x(t.h)}" cy="${y(t.v)}" r="4" fill="#fff"/>`+T(X,Y,(t.type=='H'?'High ':'Low ')+t.v.toFixed(1)+(N?'':' ft'))+T(X,Y+17,hr(t.h),'font-weight="400"')}else if(S.mode!='lake')s+=T(W/2,225,'No tide data here');
  for(let h=N?6:3;h<24;h+=N?6:3)s+=T(x(h),Hh-9,hr(h),'opacity=".85"');v.innerHTML=s}
-function entries(){const l=logs().sort((a,b)=>b.date<a.date?-1:1),w={95:'Hot',75:'Good',50:'Fair',20:'Slow'};$('entries').innerHTML=l.length?l.map(e=>`<div><span><b>${esc(nice(e.date,{month:'short',day:'numeric',year:'numeric'}))}: ${w[e.rate]||''}</b> ${e.kind=='trip'?'trip':'report'}, ${esc(e.mode)}, ${esc(e.place)}${e.note?'. '+esc(e.note):''}</span><button type="button" data-x="${esc(e.id)}">Delete</button></div>`).join(''):'<p>Nothing logged yet.</p>'}
+function entries(){const l=logs().sort((a,b)=>b.date<a.date?-1:1),w={95:'Hot',75:'Good',50:'Fair',20:'Slow'};$('entries').innerHTML=l.length?l.map(e=>`<div><span><b>${esc(nice(e.date,{month:'short',day:'numeric',year:'numeric'}))}: ${w[e.rate]||''}</b> ${e.kind=='trip'?'trip':'report'}, ${esc(e.mode)}, ${esc(e.place)}${e.fish?', '+esc(e.fish):''}${e.note?'. '+esc(e.note):''}</span><button type="button" data-x="${esc(e.id)}">Delete</button></div>`).join(''):'<p>Nothing logged yet.</p>'}
 
 /* Events */
 $('form').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('place').value.trim();if(q!=place.name){say('Finding '+q+'…');let l;try{l=await geocode(q)}catch{say('The place lookup couldn\u2019t be reached. Check your connection and try again.');return}
@@ -285,9 +378,11 @@ $('form').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('pl
 function setPlace(p){place=p;$('place').value=p.name;$('head').value=guess(p)}
 $('pick').onchange=()=>{setPlace($('pick').list_[$('pick').value]);load()};
 $('modes').onchange=()=>load(true);for(const i of['date','from','to','station','miles','head'])$(i).onchange=()=>load(true);
+$('target').onchange=()=>{targets[S.mode]=S.target=$('target').value;store.set('fishprefs',{...store.get('fishprefs',{}),targets});render()};
+$('spots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mi){$('miles').value=b.dataset.mi;load(true)}else{const x=SPOTS[b.dataset.sp];setPlace({name:x[0],lat:x[1],lng:x[2],tz:'America/New_York'});$('pickL').hidden=true;load()}scrollTo(0,0)};
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;$('date').value=d;load(true)};
 $('gps').onclick=()=>{if(!navigator.geolocation){say('This browser can\u2019t share your location. Type a town instead.');return}say('Finding you…');navigator.geolocation.getCurrentPosition(p=>{setPlace({name:`My location (${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)})`,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});$('pickL').hidden=true;load()},()=>say('Your location wasn\u2019t shared. Type a town instead.'),{timeout:15000})};
-$('log').addEventListener('submit',e=>{e.preventDefault();const l=logs();l.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:$('l-kind').value,date:$('l-date').value,rate:+$('l-rate').value,note:$('l-note').value.trim(),mode:mode(),place:place.name,lat:place.lat,lng:place.lng});if(store.set('fishlog',l)){$('l-note').value='';$('logmsg').textContent='Saved. The score is updated.';render()}else $('logmsg').textContent='This browser blocked saving, so the entry was not kept.'});
+$('log').addEventListener('submit',e=>{e.preventDefault();const l=logs();l.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:$('l-kind').value,date:$('l-date').value,rate:+$('l-rate').value,note:$('l-note').value.trim(),fish:$('l-fish').value,mode:mode(),place:place.name,lat:place.lat,lng:place.lng});if(store.set('fishlog',l)){$('l-note').value='';$('logmsg').textContent='Saved. The score is updated.';render()}else $('logmsg').textContent='This browser blocked saving, so the entry was not kept.'});
 $('entries').onclick=e=>{const x=e.target.dataset.x;if(x){store.set('fishlog',logs().filter(q=>q.id!=x));render()}};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(logs(),null,1)],{type:'application/json'}));a.download='fishing-log.json';a.click()};
 $('load').onclick=()=>$('file').click();
