@@ -167,7 +167,7 @@ const FISH={
 'northern and western lakes':['Largemouth bass|l|000123333210','Smallmouth bass|l|000123223310','Walleye|l|221233222332','Northern pike|l|221233222332','Yellow perch|l|332222222233','Bluegill|l|221233332112','Lake trout|l|222332111222','Rainbow trout|l|111333212332'],
 'Southeast Atlantic':['Redfish|bpi|222222233332','Speckled trout|pi|332232112333','Flounder|bpi|111222233332','Sheepshead|pi|333211111123','Black drum|bpi|233322111222','Whiting|bp|333322112233','Pompano|bp|112332112321','Bluefish|bp|122321112332','Tarpon|bpi|000012333100','Spanish mackerel|bpo|001332233210','King mackerel|po|111223332222','Black sea bass|o|333222111233','Wahoo|o|332221112233','Mahi-mahi|o|111233211111','Cobia|po|012332111110','Blackfin tuna|o|222332112222','Triggerfish|o|222222222222','Sailfish|o|111122333211','Greater amberjack|o|222332222222','Vermilion snapper|o|222222222222','Red snapper|o|222222222222','Gag grouper|o|222222222233'],
 'South Florida':['Snook|bpi|112233122321','Tarpon|bpi|112333221221','Pompano|bp|333321111233','Spanish mackerel|bp|333210001233','Permit|bi|112323222211','Bonefish|i|112333222322','Jack crevalle|bpi|222333222222','Mangrove snapper|pi|111223333211','Sailfish|o|333332111233','Mahi-mahi|o|111233322111','Blackfin tuna|o|222333222222','King mackerel|po|332233221223','Yellowtail snapper|o|222333333222'],
-'Gulf Coast':['Redfish|bpi|222222233332','Speckled trout|bpi|222333222332','Flounder|bpi|011222223331','Sheepshead|pi|333311111123','Pompano|bp|113332111321','Whiting|bp|333322111222','Spanish mackerel|bp|001333222310','King mackerel|po|001333333210','Cobia|po|012332222110','Red grouper|o|222222222222','Mahi-mahi|o|000123332100','Blackfin tuna|o|222222222333','Mangrove snapper|io|111123332111'],
+'Gulf Coast':['Redfish|bpi|222222233332','Speckled trout|bpi|222333222332','Flounder|bpi|011222223331','Sheepshead|pi|333311111123','Pompano|bp|113332111321','Whiting|bp|333322111222','Spanish mackerel|bp|001333222310','King mackerel|po|001333333210','Cobia|po|012332222110','Red grouper|o|222222222222','Mahi-mahi|o|000123332100','Blackfin tuna|o|222222222333','Mangrove snapper|io|111123332111','Snook|bpi|112332222321','Tarpon|bpi|001233322110','Black drum|bpi|233322111222','Jack crevalle|bpi|111233322211','Red snapper|o|111112332222','Gag grouper|o|211112222233','Greater amberjack|o|111222221111','Vermilion snapper|o|222222222222','Triggerfish|o|112222221222','Wahoo|o|333211111223','Yellowfin tuna|o|222122223322'],
 'Northeast and Mid-Atlantic':['Striped bass|bpi|101333212332','Bluefish|bp|000123333310','Fluke|bpi|000023332000','Tautog|pi|100321001332','Scup|pi|000023333200','Weakfish|bpi|000132222210','Black sea bass|o|110022223332','Bluefin tuna|o|111113333332','Yellowfin tuna|o|000013333100','Mahi-mahi|o|000001333100'],
 'Pacific Coast':['Surfperch|b|333322221123','Halibut|bpi|112333332111','Mackerel|p|111223333221','Rockfish|o|111233333332','Lingcod|o|111222223332','Yellowtail|o|011233333211','Salmon|o|000123333210','Sand bass|io|111123333211']};
 /* Target fish: [where and how, comfortable surface water low and high in °F (0 = not used), typical miles out in the Southeast Atlantic] */
@@ -192,8 +192,8 @@ const HOW={
 'Sailfish':['Troll ballyhoo or fish live bait along color changes and bait schools, roughly 90 to 300 ft.',74,84,40],
 'Greater amberjack':['Drop live bait or heavy jigs on tall wrecks and ledges. Seasons change, so check before keeping any.',0,0,40],
 'Vermilion snapper':['Drop small baits over ledges and live bottom in roughly 90 to 200 ft.',0,0,40],
-'Red snapper':['Found on reefs and ledges in roughly 70 to 200 ft. The Atlantic season has often been closed or only a few days, so check before keeping any.',0,0,40],
-'Gag grouper':['Fish live bait tight to ledges, wrecks and rocks. Atlantic grouper has a closed season early in the year, so check before keeping any.',0,0,40],
+'Red snapper':['Found on reefs and ledges in roughly 70 to 200 ft. Seasons differ between the Atlantic and Gulf and are often short, so check before keeping any.',0,0,40],
+'Gag grouper':['Fish live bait tight to ledges, wrecks and rocks. Closed seasons differ between the Atlantic and Gulf, so check before keeping any.',0,0,40],
 'Snook':['Fish live bait or lures at inlets, docks, bridges and mangroves on moving water.',70,88],
 'Permit':['Drift live crabs near inlets, wrecks, jetties and flats.',72,86],
 'Bonefish':['Sight-cast shrimp or small jigs on shallow flats.',70,86],
@@ -436,7 +436,9 @@ const SPOTS=[
 ['Lake Tohopekaliga',28.2,-81.39,'l','Largemouth bass,Black crappie,Bluegill,Redear sunfish,Channel catfish'],
 ['Lake Okeechobee',26.95,-80.85,'l','Largemouth bass,Black crappie,Bluegill,Redear sunfish,Channel catfish']];
 const lakes=(a,o)=>a<24||a>49.5||o<-125||o>-66?null:a<31.2&&o>-98.5?'Florida and Gulf Coast lakes':a<37&&o>-103?'southern lakes':'northern and western lakes';
-const region=(a,o)=>{if(a<24||a>49||o<-126||o>-66)return null;if(o<-115)return'Pacific Coast';if(a>=36.5&&o>-78)return'Northeast and Mid-Atlantic';if(a<=28&&o>-81.2||a<26)return'South Florida';if(o>-81.9&&a<36.5||o>-79&&a<37||a>30.6&&o>-82)return'Southeast Atlantic';if(a<31.2&&o>=-98.5)return'Gulf Coast';return null};
+/* Snook are mostly a peninsular Florida and far south Texas fish on the Gulf side */
+const fits=(x,r,a,o)=>!(r=='Gulf Coast'&&x.startsWith('Snook|'))||o>-83.6&&a<29.3||a<28&&o<-97;
+const region=(a,o)=>{if(a<24||a>49||o<-126||o>-66)return null;if(o<-115)return'Pacific Coast';if(a>=36.5&&o>-78)return'Northeast and Mid-Atlantic';if(a<=28&&o>-81.2||a<26)return'South Florida';if(a<28.9&&o<-81.6)return o>=-98.5?'Gulf Coast':null;if(o>-81.9&&a<36.5||o>-79&&a<37||a>30.6&&o>-82)return'Southeast Atlantic';if(a<31.2&&o>=-98.5)return'Gulf Coast';return null};
 /* ------------------------------------------------------------------------- */
 
 /* Sun and moon positions (low-precision astronomical series) */
@@ -499,7 +501,7 @@ function recent(S,date,tg){const W=S.wx,m=S.mode;if(!W)return null;const span=(M
  const w=span(S.sea,'sea',-2,-1).map(x=>x*3.28084);if(w.length>30){const q=mean(w);if(/beach|pier/.test(m)&&q>3){v-=Math.min(30,8+(q-3)*12);why.push(`Seas averaged ${q.toFixed(1)} ft over the past two days, so the surf may be dirty`)}else if(m=='offshore'&&q>5){v-=12;why.push(`Seas averaged ${q.toFixed(1)} ft over the past two days, so expect leftover swell`)}}
  const p=span(W,'precipitation',-3,-1).reduce((a,b)=>a+b,0)/25.4;if(m!='offshore'&&p>1.5){v-=Math.min(25,8+(p-1.5)*8);why.push(`About ${p.toFixed(1)} inches of rain fell in the past three days, so water may be muddy`)}
  return{v:clamp(v,10,95),why}}
-function seasonFor(S,date){const r=(S.mode=='lake'?lakes:region)(S.place.lat,S.place.lng);if(!r)return null;const mo=+date.slice(5,7)-1,c=S.mode[0];const list=FISH[r].map(x=>x.split('|')).filter(x=>x[1].includes(c)).map(x=>({n:x[0],s:+x[2][mo],m:x[2]})).sort((a,b)=>b.s-a.s);return{region:r,list,score:mean(list.slice(0,4).map(x=>[5,40,70,100][x.s]))}}
+function seasonFor(S,date){const r=(S.mode=='lake'?lakes:region)(S.place.lat,S.place.lng);if(!r)return null;const mo=+date.slice(5,7)-1,c=S.mode[0];const list=FISH[r].filter(x=>fits(x,r,S.place.lat,S.place.lng)).map(x=>x.split('|')).filter(x=>x[1].includes(c)).map(x=>({n:x[0],s:+x[2][mo],m:x[2]})).sort((a,b)=>b.s-a.s);return{region:r,list,score:mean(list.slice(0,4).map(x=>[5,40,70,100][x.s]))}}
 const logs=()=>{const l=store.get('fishlog',[]);return Array.isArray(l)?l:[]};
 const mine=S=>logs().filter(e=>e.mode==S.mode&&dist(S.place.lat,S.place.lng,e.lat,e.lng)<40);
 function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-midnight(date,S.place.tz))/36e5),late=date==today&&nowH>S.from,over=late&&S.to-nowH<2,start=late&&!over?nowH:S.from,A=astro(date,S.place),H=[...Array(24)].map((_,h)=>hourAt(S,date,h,A)),m=S.mode,n=Math.min(LIMIT[m].hours,S.to-start),W={...WEIGHT[m]};
