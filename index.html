@@ -119,6 +119,10 @@ h3{font-size:19px;margin:0 0 6px}#rig svg{display:block;width:100%;max-width:400
 <div><h3 id="rigH"></h3><p id="rigW"></p><div id="rig"></div><p id="rigG"></p></div></div>
 <p id="tgHow"></p><dl id="bait"></dl><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Rigs, baits, places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
 <section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">A dash means there's no weather forecast yet or not enough data to score.</p></section>
+<style>
+#rp article{border-top:1px solid var(--line);padding:12px 0}#rp p{margin:0 0 4px}#rp .m{font-weight:600}
+</style>
+<section id="rpS" hidden><h2 id="rpH"></h2><div id="rp"></div><p class="small">Short summaries of published reports, updated weekly and hidden after 14 days. They don’t change the score. A fish being reported doesn’t mean its season is open, so check the rules.</p></section>
 <section><h2>What went into the score</h2><div id="factors"></div></section>
 <section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p>Tap a fish for its photo, rig and places to try.</p><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
 
@@ -129,7 +133,7 @@ h3{font-size:19px;margin:0 0 6px}#rig svg{display:block;width:100%;max-width:400
 #entries div{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}#entries span{flex:1;overflow-wrap:anywhere}#entries button,.row button{width:auto}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 </style>
 <section class="two"><div><h2>Fishing reports</h2>
-<p>There's no free feed of fishing reports, so read the latest ones here, then record what they say. It counts toward the score for this place and type of fishing for 14 days.</p>
+<p>Read the latest reports here, then record what they say. It counts toward the score for this place and type of fishing for 14 days.</p>
 <div class="links" id="links"></div></div>
 <div><h2>Add a report or a trip</h2><form id="log">
 <label>What is it?<select id="l-kind"><option value="report">Report I read</option><option value="trip">My own trip</option></select></label>
@@ -523,6 +527,63 @@ function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-mid
  r.score=Math.round(Math.min(r.score,r.cap));
  r.word=r.noWx?(m=='offshore'?'Can\u2019t call it without weather':'Early outlook, no weather yet'):r.score>=75?'Fish it! Great day':r.score>=60?'Fish it, good day':r.score>=45?'Toss-up, fair day':r.score>=30?'Skip it, poor day':'Skip it, bad day';return r}
 
+/* Florida report regions: id, name, FishingBooker page, anchor towns. A place uses its nearest anchor within 75 miles. */
+const FLA=[
+['ne','Northeast Florida','flagler-county',[[30.33,-81.45],[30.67,-81.46],[29.89,-81.31],[29.48,-81.13],[29.21,-81.02],[29.65,-81.64],[29.03,-80.93]]],
+['sc','the Space Coast','space-coast',[[28.6,-80.8],[28.39,-80.6],[28.08,-80.6],[27.8,-80.47]]],
+['ce','Central Florida','',[[28.54,-81.38],[29.19,-82.14],[28.03,-81.73],[28.8,-81.7],[27.5,-81.44]]],
+['ok','Lake Okeechobee','FL/clewiston',[[26.75,-80.93],[27.24,-80.83],[26.95,-81.1]]],
+['se','Southeast Florida','south-florida',[[27.45,-80.33],[27.2,-80.25],[26.93,-80.09],[26.71,-80.05],[26.12,-80.14],[25.77,-80.19]]],
+['ke','the Florida Keys','florida-keys',[[25.09,-80.45],[24.92,-80.63],[24.71,-81.09],[24.55,-81.78]]],
+['sw','Southwest Florida','southwest-florida',[[27.34,-82.53],[27.1,-82.45],[26.93,-82.05],[26.64,-81.87],[26.14,-81.79],[25.86,-81.38]]],
+['tb','Tampa Bay','tampa-bay',[[27.95,-82.46],[27.77,-82.64],[27.98,-82.8],[27.5,-82.57],[28.24,-82.72]]],
+['nc','the Nature Coast and Big Bend','FL/crystal-river',[[28.9,-82.59],[28.78,-82.62],[29.14,-83.03],[29.67,-83.39],[29.65,-82.32],[30.08,-84.18],[28.55,-82.4]]],
+['ph','the Panhandle','emerald-coast',[[30.42,-87.22],[30.39,-86.5],[30.16,-85.66],[29.73,-84.98],[29.85,-84.66],[30.44,-84.28],[30.38,-86.86]]]];
+const flaOf=p=>{let b=null;for(const f of FLA)for(const[a,o]of f[3]){const d=dist(p.lat,p.lng,a,o);if(d<75&&(!b||d<b.d))b={d,f}}return b&&!(p.lat>31.05)&&!(p.lng<-87.65)?b.f:null};
+/* FWC quarterly freshwater forecasts: name, page, latitude, longitude */
+const FWC=`Lake Crescent|ne/lake-crescent|29.46|-81.51
+Lake George|ne/lake-george|29.28|-81.6
+Rodman Reservoir|ne/rodman-reservoir|29.52|-81.83
+Doctors Inlet and Black Creek|nc/doctors-inlet-st-johns-river-and-black-creek|30.13|-81.72
+Orange Lake|nc/orange-lake|29.46|-82.17
+Lochloosa Lake|nc/lochloosa-lake|29.52|-82.12
+Newnans Lake|nc/newnans-lake|29.65|-82.22
+Lake Santa Fe|nc/lake-santa-fe|29.74|-82.08
+Lakes Sampson and Rowell|nc/lake-sampson-and-lake-rowell|29.93|-82.18
+Alligator Lake|nc/alligator-lake|30.17|-82.63
+Lake Monroe|ne/lake-monroe|28.84|-81.27
+Harris Chain|ne/lake-harris|28.77|-81.82
+Lake Weir|ne/lake-weir|29.03|-81.94
+Lake Panasoffkee|ne/lake-panasoffkee|28.8|-82.13
+Tsala Apopka Chain|nc/tsala-apopka-chain|28.86|-82.33
+Lake Rousseau|nc/lake-rousseau|29.02|-82.57
+Lake Tohopekaliga|ne/lake-tohopekaliga|28.2|-81.39
+Lake Kissimmee|ne/lake-kissimmee|27.92|-81.28
+Farm 13 and Stick Marsh|ne/farm-13stick-marsh|27.82|-80.72
+Lake Blue Cypress|ne/lake-blue-cypress|27.73|-80.75
+Lake Okeechobee|s/lake-okeechobee|26.95|-80.8
+Lake Istokpoga|sw/lake-istokpoga|27.38|-81.28
+Winter Haven Chain|sw/winter-haven-chain-of-lakes|28.01|-81.73
+Tenoroc|sw/tenoroc|28.1|-81.87
+Medard Reservoir|sw/edward-medard-reservoir|27.92|-82.16
+Lake Tarpon|sw/lake-tarpon|28.1|-82.72
+Lake Trafford|s/lake-trafford|26.43|-81.49
+Southeast Florida canals|s/metropolitan-southeast-florida-canals|25.9|-80.3
+Everglades conservation areas|s/everglades-water-conservation-areas|26.3|-80.5
+Osborne Chain|s/osborne-chain-of-lakes|26.6|-80.07
+Lake Talquin|nw/lake-talquin|30.43|-84.6
+Lake Jackson|nw/lake-jackson|30.53|-84.36
+Lake Seminole|nw/lake-seminole|30.75|-84.9
+Deer Point Lake|nw/deer-point-lake|30.28|-85.6
+Merritt\u2019s Mill Pond|nw/merritts-mill-pond|30.77|-85.14
+Blackwater and Yellow Rivers|nw/blackwater-and-yellow-rivers|30.7|-87
+Escambia River|nw/escambia-river|30.7|-87.3`.split('\n').map(x=>x.split('|'));
+let NEWS=[];const MODES=['beach','pier','inshore','offshore','lake'],dayOk=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+fetch('reports.json?d='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{NEWS=(j?.items||[]).filter(x=>dayOk(x.date)&&typeof x.text=='string'&&/^https:[/][/]/.test(x.url)&&Array.isArray(x.modes)&&Array.isArray(x.fish));if(S)news()}).catch(()=>{});
+function news(){const f=flaOf(S.place),t=iso(new Date()),rank=x=>(x.modes.includes(S.mode)?2:0)+(S.target&&x.fish.includes(S.target)?1:0);
+ const l=f?NEWS.filter(x=>x.region==f[0]&&diffD(t,x.date)<=14&&x.date<=t).sort((a,b)=>rank(b)-rank(a)||(a.date<b.date?1:-1)):[];
+ $('rpS').hidden=!l.length;if(!l.length)return;$('rpH').textContent='What\u2019s being caught '+(f[0]=='ok'?'on ':'in ')+f[1];const sh=d=>nice(d,{month:'short',day:'numeric'});
+ $('rp').innerHTML=l.map(x=>`<article><p class="m">${esc(x.modes.filter(m=>MODES.includes(m)).map(cap1).join(' and '))}: ${esc(x.fish.join(', '))}</p><p>${esc(x.text)}</p><p class="small">${dayOk(x.from)&&x.from!=x.date?sh(x.from)+' to ':''}${sh(x.date)}, <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a></p></article>`).join('')}
 /* Page state */
 let S=null,run=0,place=store.get('fishplace',null);
 /* Earlier versions saved St. Augustine for everyone, so ignore that unless it was chosen */
@@ -598,7 +659,7 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  if(LIMIT[m].sea&&av('sea')!=null)F.push(['Seas',av('sea').toFixed(1)+' ft'+(av('per')?' at '+Math.round(av('per'))+' s':'')]);if(av('temp')!=null)F.push(['Air',Math.round(av('temp'))+'°F']);if(av('sst')!=null)F.push(['Water',Math.round(av('sst'))+'°F']);
  if(av('rain')!=null)F.push(['Rain chance',Math.round(Math.max(...w.map(x=>x.rain??0)))+'%']);F.push(['Moon',r.A.name]);
  $('facts').innerHTML=F.map(x=>`<div><dt>${x[0]}</dt><dd class="num">${esc(x[1])}</dd></div>`).join('');
- targetPanel(r);hours(r);draw();
+ targetPanel(r);news();hours(r);draw();
  const ds=[];for(let d=S.a;d<=S.b;d=addD(d,1))ds.push(rate(S,d));const good=ds.filter(d=>!d.noWx),top=good.length>1?good.reduce((x,y)=>y.score>x.score?y:x):null;
  $('daysH').textContent=top?`${nice(top.date)} scores highest`:'Days around your date';
  $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${d.date}" aria-pressed="${d.date==S.date}">${nice(d.date,{weekday:'short'})}<span class="num ${d.noWx?'n':tone(d.score)}">${d.noWx?'–':d.score}</span>${nice(d.date,{month:'short',day:'numeric'})}</button>`).join('');
@@ -617,7 +678,8 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  const g=q=>'https:/\/www.google.com/search?q='+encodeURIComponent(q),st=S.place.name.split(', ')[1]||'',pt=point();
  $('regs').href=/Florida/.test(st)?'https:/\/myfwc.com/fishing/'+(m=='lake'?'freshwater/':'saltwater/recreational/'):g(st+(m=='lake'?' freshwater':' saltwater')+' fishing regulations');
  const mon=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
- $('links').innerHTML=[[`Latest ${m} reports near ${nearT(S.place.name)}`,g(`${nearQ(S.place.name)} ${m} fishing report ${mon}`)],['Video reports',`https:/\/www.youtube.com/results?search_query=`+encodeURIComponent(`${nearQ(S.place.name)} ${m} fishing report ${mon}`)],['National Weather Service forecast for this spot',`https:/\/forecast.weather.gov/MapClick.php?lat=${pt.lat}&lon=${pt.lng}`],...(m=='lake'?[]:[['Live buoy readings','https:/\/www.ndbc.noaa.gov/']])].map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('');entries()}
+ const fl=flaOf(S.place),fw=fl&&m=='lake'?FWC.map(x=>({x,d:dist(S.place.lat,S.place.lng,+x[2],+x[3])})).filter(q=>q.d<60).sort((a,b)=>a.d-b.d).slice(0,3):[];
+ $('links').innerHTML=[...fw.map(({x,d})=>[`FWC forecast: ${x[0]} (${Math.round(d)} miles)`,`https:/\/myfwc.com/fishing/freshwater/sites-forecasts/${x[1]}/`]),...(fl&&fl[2]&&m!='lake'?[[`Charter reports for ${fl[1]}`,`https:/\/fishingbooker.com/reports/destination/us/${fl[2]}`]]:[]),[`Latest ${m} reports near ${nearT(S.place.name)}`,g(`${nearQ(S.place.name)} ${m} fishing report ${mon}`)],['Video reports',`https:/\/www.youtube.com/results?search_query=`+encodeURIComponent(`${nearQ(S.place.name)} ${m} fishing report ${mon}`)],['National Weather Service forecast for this spot',`https:/\/forecast.weather.gov/MapClick.php?lat=${pt.lat}&lon=${pt.lng}`],...(m=='lake'?[]:[['Live buoy readings','https:/\/www.ndbc.noaa.gov/']])].map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('');entries()}
 function draw(){if(!cur||$('chart').hasAttribute('hidden'))return;const v=$('chart'),W=v.clientWidth,Hh=290,r=cur,A=r.A,x=h=>h/24*W,sr=A.sun.rise??6,ss=A.sun.set??18,N=W<600;v.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
  const st=(h,c)=>`<stop offset="${clamp(h/24,0,1)}" stop-color="${c}"/>`;let s=`<defs><linearGradient id="sk">${st(0,'#0b2a45')+st(sr-1.2,'#1d4668')+st(sr,'#ffb27d')+st(sr+1.8,'#a9dcec')+st(ss-1.8,'#a9dcec')+st(ss,'#ffa071')+st(ss+1.2,'#1d4668')+st(24,'#0b2a45')}</linearGradient><linearGradient id="wt" x2="0" y2="1"><stop stop-color="#168299"/><stop offset="1" stop-color="#053a49"/></linearGradient></defs><rect width="${W}" height="${Hh}" fill="url(#sk)"/>`;
  const noon=(sr+ss)/2;s+=`<circle cx="${x(noon)}" cy="50" r="19" fill="#fff3b8"/>`;

@@ -1,0 +1,220 @@
+{
+ "updated": "2026-12-30",
+ "items": [
+  {
+   "region": "ne",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Sheepshead",
+    "Redfish",
+    "Black drum"
+   ],
+   "from": "2026-12-26",
+   "date": "2026-12-29",
+   "text": "St. Augustine charters mostly found sheepshead, with redfish and black drum mixed in. No baits were named.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/flagler-county"
+  },
+  {
+   "region": "ne",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Wahoo",
+    "Blackfin tuna"
+   ],
+   "date": "2026-12-28",
+   "text": "A St. Augustine captain logged both on an offshore trip.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/flagler-county"
+  },
+  {
+   "region": "sc",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Redfish",
+    "Sheepshead"
+   ],
+   "from": "2026-12-26",
+   "date": "2026-12-29",
+   "text": "Several redfish trips out of Cocoa Beach, including one that did well on live bait. Melbourne-area trips found sheepshead.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/space-coast"
+  },
+  {
+   "region": "sc",
+   "modes": [
+    "lake"
+   ],
+   "fish": [
+    "Largemouth bass"
+   ],
+   "from": "2026-12-21",
+   "date": "2026-12-28",
+   "text": "Bass trips were logged at Headwaters Lake and Stick Marsh near Fellsmere.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/space-coast"
+  },
+  {
+   "region": "ok",
+   "modes": [
+    "lake"
+   ],
+   "fish": [
+    "Black crappie",
+    "Largemouth bass"
+   ],
+   "from": "2026-12-17",
+   "date": "2026-12-22",
+   "text": "A Clewiston guide called the crappie fishing outstanding. Bass were caught too, including one of about 7.5 lb on a tough, rainy day.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/FL/clewiston"
+  },
+  {
+   "region": "se",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "King mackerel",
+    "Spanish mackerel"
+   ],
+   "date": "2026-12-29",
+   "text": "A Pompano Beach trip caught both, plus barracuda.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/FL"
+  },
+  {
+   "region": "ke",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Sailfish",
+    "King mackerel"
+   ],
+   "date": "2026-12-29",
+   "text": "An Islamorada boat found both in a cold wind, along with little tunny.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/FL"
+  },
+  {
+   "region": "ke",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Barracuda"
+   ],
+   "date": "2026-12-23",
+   "text": "A Key West captain says barracuda are the main sight-fishing target on the flats now. Bonefish, permit and tarpon are around but harder to find in cool weather.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/view/135614"
+  },
+  {
+   "region": "sw",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Sheepshead",
+    "Speckled trout",
+    "Redfish"
+   ],
+   "date": "2026-12-22",
+   "text": "Port Charlotte sheepshead were taking shrimp around the mangroves, and worms worked near bridges and docks. For trout and redfish, 3-inch paddle tails or shrimp under a popping cork. Snook were slowing as the water cooled.",
+   "source": "The Daily Sun, Waterline",
+   "url": "https://www.newsbreak.com/the-daily-sun-1591630/5088914493412-waterline-fishing-report"
+  },
+  {
+   "region": "sw",
+   "modes": [
+    "beach"
+   ],
+   "fish": [
+    "Pompano",
+    "Flounder"
+   ],
+   "date": "2026-12-22",
+   "text": "A Sarasota tackle shop picked pompano as the best bet off the beach.",
+   "source": "The Daily Sun, Waterline",
+   "url": "https://www.newsbreak.com/the-daily-sun-1591630/5088914493412-waterline-fishing-report"
+  },
+  {
+   "region": "sw",
+   "modes": [
+    "lake"
+   ],
+   "fish": [
+    "Black crappie"
+   ],
+   "date": "2026-12-22",
+   "text": "Crappie were biting minnows in the Port Charlotte canals.",
+   "source": "The Daily Sun, Waterline",
+   "url": "https://www.newsbreak.com/the-daily-sun-1591630/5088914493412-waterline-fishing-report"
+  },
+  {
+   "region": "tb",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Sheepshead",
+    "Speckled trout",
+    "Redfish"
+   ],
+   "date": "2026-12-23",
+   "text": "Sheepshead were on dock and bridge pilings from St. Pete to the Gandy, best on live fiddler crabs, then shrimp. Trout were over grass in about 5 ft, on soft plastics or shrimp under a popping cork. Redfish were along mangroves and warm mud flats.",
+   "source": "Tampa Bay Beacons",
+   "url": "https://www.tampabaybeacons.com/2026/12/23/the-tampa-bay-fishin-report/"
+  },
+  {
+   "region": "nc",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Sheepshead"
+   ],
+   "date": "2026-12-29",
+   "text": "A Crystal River trip caught sheepshead in tough conditions.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/FL"
+  },
+  {
+   "region": "ph",
+   "modes": [
+    "pier"
+   ],
+   "fish": [
+    "Whiting",
+    "Black drum",
+    "Flounder"
+   ],
+   "from": "2026-12-26",
+   "date": "2026-12-27",
+   "text": "Navarre Beach Pier saw all three, plus bonita, with the water at 67°F.",
+   "source": "Navarre Newspaper",
+   "url": "https://navarrenewspaper.com/navarre-fishing-report-sunday-11/"
+  },
+  {
+   "region": "ph",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Vermilion snapper",
+    "Triggerfish"
+   ],
+   "date": "2026-12-29",
+   "text": "Destin bottom trips reported vermilion snapper, triggerfish and red snapper.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/FL"
+  }
+ ]
+}
