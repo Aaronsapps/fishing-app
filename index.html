@@ -37,14 +37,14 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 #bar{display:flex;align-items:center;gap:12px;text-align:left;background:#0b6379;color:#fff;border-color:#0b6379;padding:10px 14px}#bar span{flex:1;line-height:1.35}#bar b{display:block;font-size:18px}#bar small{font-size:14px;font-weight:400}#bar em{font-style:normal;text-decoration:underline}
 #favs{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 0;margin:9px -3px 0}#favs button{flex:none;width:auto;background:transparent;border-color:#8fc3cf;color:#fff;font-weight:500}#favs [aria-pressed=true]{background:#fff;color:#075063}
 h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:nowrap}#set{margin-top:14px}#ask{display:none;margin:0;font-size:18px}
-.setup #ask{display:block}.setup #bar,.setup .modes,.setup #favs,.setup .extra label,.setup form.top label:not(:first-child){display:none}.setup form.top{grid-template-columns:1fr auto;max-width:640px}.setup form.top label:first-child{grid-column:auto}.setup form.top .go{grid-column:auto}@media(max-width:700px){header{padding:14px 0}header h1{font-size:27px;margin-bottom:10px}}
+.setup #ask{display:block}.setup header .wrap{display:flex;flex-direction:column}.setup .modes{order:1;width:100%;max-width:640px}.setup #set{order:2}.setup #bar,.setup #favs,.setup .extra label,.setup form.top label:not(:first-child){display:none}.setup form.top{grid-template-columns:1fr auto;max-width:640px}.setup form.top label:first-child{grid-column:auto}.setup form.top .go{grid-column:auto}@media(max-width:700px){header{padding:14px 0}header h1{font-size:27px;margin-bottom:10px}}
 .extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}.extra label{flex:1 1 150px;max-width:260px}
 .extra button{width:auto;background:transparent;border-color:#fff;color:#fff}
 @media(max-width:700px){form.top{grid-template-columns:1fr 1fr}form.top label:first-child,form.top label:nth-child(2),form.top .go{grid-column:1/-1}}
 </style>
 <header><div class="wrap">
 <h1>FishOrSkip <small>Is it a good day to fish?</small></h1>
-<p id="ask">Where are you fishing? Enter a town or ZIP code, or use your location.</p>
+<p id="ask">Pick your type of fishing, then where you’re going.</p>
 <button type="button" id="bar" aria-expanded="false" aria-controls="set"><span><b id="barP"></b><small id="barD"></small></span><em id="barC">Change</em></button>
 <div id="set" hidden>
 <form class="top" id="form">
@@ -66,7 +66,7 @@ h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:n
 <label><input type="radio" name="mode" id="m-beach" value="beach"><span>Beach</span></label>
 <label><input type="radio" name="mode" id="m-pier" value="pier"><span>Pier</span></label>
 <label><input type="radio" name="mode" id="m-inshore" value="inshore"><span>Inshore</span></label>
-<label><input type="radio" name="mode" id="m-offshore" value="offshore" checked><span>Offshore</span></label>
+<label><input type="radio" name="mode" id="m-offshore" value="offshore"><span>Offshore</span></label>
 <label><input type="radio" name="mode" id="m-lake" value="lake"><span>Lake</span></label>
 </fieldset>
 <div id="favs"></div>
@@ -476,7 +476,14 @@ async function geocode(q){let[city,...rest]=q.split(',').map(s=>s.trim()),st=res
  else all.sort((a,b)=>(b.country_code=='US')-(a.country_code=='US'));
  return all.slice(0,6).map(r=>({name:[r.name,r.admin1].filter(Boolean).join(', '),lat:r.latitude,lng:r.longitude,tz:r.timezone||'America/New_York'}))}
 let stationsP;const stations=()=>stationsP??=getJ('https:/\/api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions').then(j=>j.stations).catch(e=>{stationsP=null;throw e});
-async function near(pl){return(await stations()).map(s=>({id:s.id,name:s.name,d:dist(pl.lat,pl.lng,+s.lat,+s.lng)})).filter(s=>s.d<60).sort((a,b)=>a.d-b.d).slice(0,8)}
+/* NOAA doesn't label stations as ocean or inland, so this reads the station name.
+   ocean: open coast. mouth: inlet, pass or entrance. Everything else counts as inland water. */
+const kind=n=>{const inner=/river|creek|icww|\bbay\b|sound|lagoon|harbor|inside|interior|bridge|causeway|canal|bayou|\bdock|channel|\blake\b|marina|\bfork\b|\bport\b|airport|marsh|landing|cove/i.test(n);
+ return/[(, ]ocean\b|outer coast|\(outside\)|\(coastal\)/i.test(n)?'ocean':!inner&&/\bbeach\b|\bpier\b|jetty/i.test(n)?'ocean':!inner&&/inlet|\bpass\b|entrance/i.test(n)?'mouth':'inland'};
+const group=m=>m=='inshore'?'in':'out';
+/* Beach, pier and offshore prefer an open-coast station, even a few miles farther. Inshore prefers inland water. */
+async function near(pl,m){const extra=m=='inshore'?{ocean:6,mouth:0,inland:0}:{ocean:0,mouth:12,inland:25};
+ return(await stations()).map(s=>{const k=kind(s.name),d=dist(pl.lat,pl.lng,+s.lat,+s.lng);return{id:s.id,name:s.name,k,d,r:d+extra[k]-(/ocean|outer coast|outside|coastal/i.test(s.name)&&m!='inshore'?4:0)}}).filter(s=>s.d<60).sort((a,b)=>a.r-b.r).slice(0,10)}
 async function tides(id,a,b){const c=s=>s.replace(/-/g,'');const j=await getJ(`https:/\/api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=fishing_day_check&begin_date=${c(addD(a,-1))}&end_date=${c(addD(b,1))}&datum=MLLW&station=${encodeURIComponent(id)}&time_zone=lst_ldt&units=english&interval=hilo&format=json`);
  return j.predictions.map(p=>({date:p.t.slice(0,10),h:+p.t.slice(11,13)+p.t.slice(14,16)/60,v:+p.v,type:p.type[0]}))}
 const col=(j,k)=>{const m=new Map();(j.hourly?.time||[]).forEach((t,i)=>m.set(t.slice(0,13),j.hourly[k]?.[i]??null));return m};
@@ -599,27 +606,30 @@ function news(){const f=flaOf(S.place),t=iso(new Date()),rank=x=>(x.modes.includ
  $('rpS').hidden=!l.length;if(!l.length)return;$('rpH').textContent='What\u2019s being caught '+(f[0]=='ok'?'on ':'in ')+f[1];const sh=d=>nice(d,{month:'short',day:'numeric'});
  $('rp').innerHTML=l.map(x=>`<article><p class="m">${esc(x.modes.filter(m=>MODES.includes(m)).map(cap1).join(' and '))}: ${esc(x.fish.join(', '))}</p><p>${esc(x.text)}</p><p class="small">${dayOk(x.from)&&x.from!=x.date?sh(x.from)+' to ':''}${sh(x.date)}, <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a></p></article>`).join('')}
 /* Page state */
+/* A station the person picked is kept for that kind of water until the place changes */
+let myStation={},tideFrom=null;
 let S=null,run=0,place=store.get('fishplace',null);
 /* Earlier versions saved St. Augustine for everyone, so ignore that unless it was chosen */
 if(!place||!isFinite(place.lat)||place.lat==29.8947&&place.lng==-81.3145&&!place.ok)place=null;
 const prefs=store.get('fishprefs',{});
 $('from').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h}">${hr(h)}</option>`).join('');
 $('to').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h+1}">${h==23?'Midnight':hr(h+1)}</option>`).join('');
-$('from').value=prefs.from??5;$('to').value=prefs.to??20;$('miles').value=prefs.miles??20;$('m-'+(WEIGHT[prefs.mode]?prefs.mode:'offshore')).checked=true;
+$('from').value=prefs.from??5;$('to').value=prefs.to??20;$('miles').value=prefs.miles??20;if(place&&WEIGHT[prefs.mode])$('m-'+prefs.mode).checked=true;else place=null;
 const targets=prefs.targets&&typeof prefs.targets=='object'?prefs.targets:{};
 $('place').value=place?.name||'';$('date').value=$('l-date').value=iso(new Date());
 const guess=p=>p.lng<-115?270:p.lat>=31||p.lng<-95?90:p.lat>29.2?(p.lng<-83.3?180:p.lng<-82.6?270:90):p.lng<-81.6?270:90;
 $('head').value=prefs.head??(place?guess(place):90);
-const mode=()=>document.querySelector('[name=mode]:checked').value;
+const mode=()=>document.querySelector('[name=mode]:checked')?.value||null;
+const needType=()=>{if(mode())return false;say('Pick a type of fishing first: beach, pier, inshore, offshore or lake.');return true};
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 function point(){if(mode()!='offshore')return place;const d=+$('miles').value/69.05,b=$('head').value*R;return{...place,lat:+(place.lat+d*Math.cos(b)).toFixed(4),lng:+(place.lng+d*Math.sin(b)/Math.cos(place.lat*R)).toFixed(4)}}
-async function load(keep){if(!place)return;const id=++run,date=$('date').value,from=+$('from').value,to=+$('to').value,m=mode();if(!date)return;
+async function load(){if(!place||!mode())return;const id=++run,date=$('date').value,from=+$('from').value,to=+$('to').value,m=mode();if(!date)return;
  if(to<=from+1){say('Pick an end time at least two hours after the start.');return}
  document.querySelectorAll('.off').forEach(e=>e.hidden=m!='offshore');$('stL').hidden=m=='lake';bar();store.set('fishplace',place);store.set('fishprefs',{mode:m,from,to,miles:$('miles').value,head:$('head').value,targets});
  say('Getting tides, weather and seas for '+place.name+'…');for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',true);
  const today=iso(new Date()),end=addD(today,15),inF=date>=today&&date<=end,a=inF?today:addD(date,-2),b=inF?end:addD(date,4),hasW=date<=end,pt=point(),wa=addD(a,-4),wb=b>end?end:b,miss=[];
  const t=(p,n)=>p.catch(e=>{console.warn(n,e);miss.push(n);return null});
- const tideJob=m=='lake'?null:(async()=>{const l=await near(place);if(id!=run)return null;const old=$('station').value;$('station').innerHTML=l.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${Math.round(s.d)} mi)</option>`).join('')||'<option value="">None within 60 miles</option>';if(keep&&l.some(s=>s.id==old))$('station').value=old;return l.length?tides($('station').value,a,b):null})();
+ const tideJob=m=='lake'?null:(async()=>{const l=await near(place,m);if(id!=run)return null;const old=myStation[group(m)];$('station').innerHTML=l.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${Math.round(s.d)} mi${s.k=='ocean'?', ocean':''})</option>`).join('')||'<option value="">None within 60 miles</option>';if(l.some(s=>s.id==old))$('station').value=old;tideFrom=l.find(s=>s.id==$('station').value)||null;return l.length?tides($('station').value,a,b):null})();
  const[tide,wx,sea,al,us]=await Promise.all([m=='lake'?null:t(tideJob,'tides'),hasW?t(weather(pt,wa,wb),'weather'):null,hasW&&LIMIT[m].sea?t(marine(pt,wa,wb),'seas'):null,date>=today&&diffD(date,today)<8?t(alerts(pt),'weather alerts'):null,t(usual(place,date),'past-year weather')]);
  if(id!=run)return;S={place,mode:m,from,to,date,a,b,hasW,tide,wx,sea,alerts:al,usual:us,miss,at:new Date(),target:targets[m]||''};
  if(!tide&&!wx&&!us&&miss.length>2){say('No live data could be reached. If you are looking at a preview inside a chat, download this file and open it in Chrome, Edge or Safari. Otherwise check your internet connection and press Check.');return}
@@ -647,7 +657,7 @@ $('favs').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)r
  else if(i=='del'){store.set('fishfavs',l.filter(f=>!isFav(f)));bar()}
  else{const f=l[i];if(!f||!WEIGHT[f.mode])return;setPlace({name:f.name,lat:f.lat,lng:f.lng,tz:f.tz});$('m-'+f.mode).checked=true;$('miles').value=f.miles;$('head').value=f.head;targets[f.mode]=f.fish;$('pickL').hidden=true;load()}};
 /* Refresh when the app is reopened after an hour */
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!S?.at||Date.now()-S.at<36e5)return;const was=iso(S.at),now=iso(new Date());if($('date').value==was&&now>was)$('date').value=now;load(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!S?.at||Date.now()-S.at<36e5)return;const was=iso(S.at),now=iso(new Date());if($('date').value==was&&now>was)$('date').value=now;load()});
 function targetPanel(r){const t=r.tg;$('tg').hidden=!t;if(!t)return;const m=S.mode,h=HOW[t.n]||[''],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mo=+S.date.slice(5,7)-1,low=t.n[0].toLowerCase()+t.n.slice(1),name=/^(Spanish)/.test(t.n)?t.n:low;
  $('tgH').textContent='How to catch '+name;
  const f=INFO[t.n],im=$('fishI'),big=f.img[0]=='+',path=f.img.replace('+',''),u=big?`https:/\/thumb.wikimedia.org/wikipedia/commons/thumb/${path}/500px-${path.split('/')[2]}`:`https:/\/upload.wikimedia.org/wikipedia/commons/${path}`;
@@ -684,7 +694,7 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  $('factC').innerHTML=row(LIMIT[m].sea?'Wind and seas':'Wind and weather',r.cond,C);
  const X={
  recent:['Recent weather',r.rec?(r.rec.why.length?r.rec.why.join('. ')+'.':'Steady compared with the three days before.'):'Not enough weather data for the days before this one.'],
- tide:['Tide',f.tide==null?'No tide data for this location.':(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${(t.v.toFixed(1)).replace(/^-0\.0$/,'0.0')} ft`).join('; ')+'. '+(r.tq==null?'':r.tq>1.08?'Stronger than usual for these two weeks, so more moving water. ':r.tq<.92?'Weaker than usual for these two weeks, so less moving water. ':'About average strength for these two weeks. ')+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
+ tide:['Tide',f.tide==null?'No tide data for this location.':(tideFrom?`From ${tideFrom.name}, ${Math.round(tideFrom.d)} miles away${m!='inshore'&&tideFrom.k!='ocean'?'. It isn\u2019t an open-coast station, so ocean tide times may differ':''}. `:'')+(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${(t.v.toFixed(1)).replace(/^-0\.0$/,'0.0')} ft`).join('; ')+'. '+(r.tq==null?'':r.tq>1.08?'Stronger than usual for these two weeks, so more moving water. ':r.tq<.92?'Weaker than usual for these two weeks, so less moving water. ':'About average strength for these two weeks. ')+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
  time:['Time of day',`Mostly helps pick your hours. Sunrise ${r.A.sun.rise==null?'–':hr(r.A.sun.rise)}, sunset ${r.A.sun.set==null?'–':hr(r.A.sun.set)}. Low light scores best.`],
  pressure:['Air pressure',f.pressure==null?'No pressure forecast for this day.':dp<-.5?'Falling ahead of weather, which often turns fish on.':dp>.8?'Rising, which often slows the bite.':'Steady.'],
  surf:['Surf',f.surf==null?'No surf data for this day.':'Light, rolling surf stirs up food. Flat water or heavy surf scores lower.'],
@@ -716,17 +726,17 @@ function draw(){if(!cur||$('chart').hasAttribute('hidden'))return;const v=$('cha
 function entries(){const l=logs().sort((a,b)=>b.date<a.date?-1:1),w={95:'Hot',75:'Good',50:'Fair',20:'Slow'};$('entries').innerHTML=l.length?l.map(e=>`<div><span><b>${esc(nice(e.date,{month:'short',day:'numeric',year:'numeric'}))}: ${w[e.rate]||''}</b> ${e.kind=='trip'?'trip':'report'}, ${esc(e.mode)}, ${esc(e.place)}${e.fish?', '+esc(e.fish):''}${e.note?'. '+esc(e.note):''}</span><button type="button" data-x="${esc(e.id)}">Delete</button></div>`).join(''):'<p>Nothing logged yet.</p>'}
 
 /* Events */
-$('form').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('place').value.trim();if(q!=place?.name){say('Finding '+q+'…');let l;try{l=await geocode(q)}catch{say('The place lookup couldn\u2019t be reached. Check your connection and try again.');return}
- if(!l.length){say(`Couldn\u2019t find \u201c${q}\u201d. Try the nearest town or a ZIP code.`);return}$('pick').innerHTML=l.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');$('pick').list_=l;$('pickL').hidden=l.length<2;setPlace(l[0]);if(l.length<2)small();load()}else{small();load(true)}});
+$('form').addEventListener('submit',async ev=>{ev.preventDefault();if(needType())return;const q=$('place').value.trim();if(q!=place?.name){say('Finding '+q+'…');let l;try{l=await geocode(q)}catch{say('The place lookup couldn\u2019t be reached. Check your connection and try again.');return}
+ if(!l.length){say(`Couldn\u2019t find \u201c${q}\u201d. Try the nearest town or a ZIP code.`);return}$('pick').innerHTML=l.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');$('pick').list_=l;$('pickL').hidden=l.length<2;setPlace(l[0]);if(l.length<2)small();load()}else{small();load()}});
 const small=()=>{if(innerWidth<=700)panel(false)};
-function setPlace(p){place={...p,ok:true};document.body.classList.remove('setup');$('place').value=p.name;$('head').value=guess(p)}
+function setPlace(p){myStation={};place={...p,ok:true};document.body.classList.remove('setup');$('place').value=p.name;$('head').value=guess(p)}
 $('pick').onchange=()=>{setPlace($('pick').list_[$('pick').value]);small();load()};
-$('modes').onchange=()=>load(true);for(const i of['date','from','to','station','miles','head'])$(i).onchange=()=>load(true);
+$('modes').onchange=()=>{if(place)load();else say('')};$('station').onchange=()=>{myStation[group(mode())]=$('station').value;load()};for(const i of['date','from','to','miles','head'])$(i).onchange=()=>load();
 $('target').onchange=()=>{targets[S.mode]=S.target=$('target').value;store.set('fishprefs',{...store.get('fishprefs',{}),targets});if(S)render()};
 $('species').onclick=e=>{const n=e.target.dataset.f;if(!n)return;$('target').value=n;$('target').onchange();$('tg').scrollIntoView()};
-$('spots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mi){$('miles').value=b.dataset.mi;load(true)}else{const x=SPOTS[b.dataset.sp];setPlace({name:x[0],lat:x[1],lng:x[2],tz:'America/New_York'});$('pickL').hidden=true;load()}scrollTo(0,0)};
-$('days').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;$('date').value=d;load(true)};
-$('gps').onclick=()=>{if(!navigator.geolocation){say('This browser can\u2019t share your location. Type a town instead.');return}say('Finding you…');navigator.geolocation.getCurrentPosition(p=>{setPlace({name:`My location (${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)})`,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});$('pickL').hidden=true;small();load()},()=>say('Your location wasn\u2019t shared. Type a town instead.'),{timeout:15000})};
+$('spots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mi){$('miles').value=b.dataset.mi;load()}else{const x=SPOTS[b.dataset.sp];setPlace({name:x[0],lat:x[1],lng:x[2],tz:'America/New_York'});$('pickL').hidden=true;load()}scrollTo(0,0)};
+$('days').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;$('date').value=d;load()};
+$('gps').onclick=()=>{if(needType())return;if(!navigator.geolocation){say('This browser can\u2019t share your location. Type a town instead.');return}say('Finding you…');navigator.geolocation.getCurrentPosition(p=>{setPlace({name:`My location (${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)})`,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});$('pickL').hidden=true;small();load()},()=>say('Your location wasn\u2019t shared. Type a town instead.'),{timeout:15000})};
 $('log').addEventListener('submit',e=>{e.preventDefault();const l=logs();l.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:$('l-kind').value,date:$('l-date').value,rate:+$('l-rate').value,note:$('l-note').value.trim(),fish:$('l-fish').value,mode:mode(),place:place.name,lat:place.lat,lng:place.lng});if(store.set('fishlog',l)){$('l-note').value='';$('logmsg').textContent='Saved. The score is updated.';render()}else $('logmsg').textContent='This browser blocked saving, so the entry was not kept.'});
 $('entries').onclick=e=>{const x=e.target.dataset.x;if(x){store.set('fishlog',logs().filter(q=>q.id!=x));render()}};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(logs(),null,1)],{type:'application/json'}));a.download='fishing-log.json';a.click()};
