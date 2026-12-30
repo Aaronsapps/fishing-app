@@ -64,12 +64,11 @@ h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:n
 #alerts p{background:var(--hot);color:#1d0700;padding:10px 14px;border-radius:6px;max-width:none;font-weight:500}
 #chart{display:block;width:100%;height:290px}
 #msg{padding:16px 0;margin:0}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;padding:18px 0;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;padding:14px 0 18px;margin:0;border-top:1px solid var(--line)}@media(max-width:500px){.facts{grid-template-columns:repeat(3,1fr);gap:10px 12px}.facts dd{font-size:21px!important}}
 .facts dt{font-size:14px;color:var(--soft)}.facts dd{margin:0;font-size:24px}
 @media(max-width:500px){#score{font-size:60px;min-width:92px;padding:6px 12px 9px}#word{font-size:30px}#verdict{gap:14px}}
 </style>
 <main>
-<svg id="chart" role="img" aria-label="The day from midnight to midnight, with tide height where there is one and the best fishing window marked" hidden></svg>
 <div class="wrap"><p id="msg" role="status">Loading conditions…</p>
 <div id="out1" hidden><div id="two"></div><p id="why"></p>
 <style>
@@ -77,8 +76,9 @@ h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:n
 #plan button{width:auto;font-weight:500;padding:8px 12px;margin:2px 6px 6px 0}#plan .ty button{display:inline-flex;gap:8px;align-items:center}#plan .ty .num{font-size:20px;border-radius:5px;padding:1px 7px 3px}#plan .ty [aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
 @media(max-width:560px){#plan>div{grid-template-columns:1fr}}
 </style>
-<dl id="plan" aria-label="Your plan"></dl><div id="alerts"></div></div></div>
-<div id="out2" hidden><div class="wrap"><dl class="facts" id="facts"></dl><label id="stL" style="max-width:340px;margin-bottom:18px">Tide station<select id="station"></select></label></div>
+<div id="alerts"></div><dl class="facts" id="facts"></dl></div></div>
+<svg id="chart" role="img" aria-label="The day from midnight to midnight, with tide height where there is one and the best fishing window marked" hidden></svg>
+<div id="out2" hidden><div class="wrap" style="padding-top:16px"><label id="stL" style="max-width:340px;margin-bottom:18px">Tide station<select id="station"></select></label><dl id="plan" aria-label="Your plan"></dl></div>
 <style>
 #hrs{overflow-x:auto;padding:0 0 8px}#hrs table{border-collapse:separate;border-spacing:3px 0;font-size:15px}#hrs th,#hrs td{padding:7px 8px;text-align:center;white-space:nowrap;font-weight:400}#hrs thead th{font-size:14px}#hrs th[scope=row],#hrs thead th:first-child{position:sticky;left:0;z-index:2;background:var(--bg)}#hrs th[scope=row]{background:var(--bg);text-align:left;color:var(--soft);font-size:14px;padding-left:0}
 #hrs .c{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:22px;border-radius:6px;min-width:52px}#hrs .past{opacity:.45}#hrs .best{border-bottom:3px solid var(--hot);font-weight:600}
