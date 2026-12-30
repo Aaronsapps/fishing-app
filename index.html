@@ -4,7 +4,7 @@
 <title>FishOrSkip</title>
 <meta name="description" content="Fish it or skip it? Scores any day by tide, wind, seas, moon and season.">
 <meta property="og:title" content="FishOrSkip"><meta property="og:description" content="Fish it or skip it? Scores any day by tide, wind, seas, moon and season."><meta property="og:type" content="website"><meta property="og:image" content="https://aaronsapps.github.io/fishing-app/icon-512.png"><meta name="twitter:card" content="summary">
-<meta name="claude:search" content="FishOrSkip is a fishing forecast tool. It asks for a location first, then takes a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait, lure and rig picks with diagrams, fish photos for identification, places to try, saved favorite spots, hour by hour conditions, the best hours, a tide chart and the reasons behind the score.">
+<meta name="claude:search" content="FishOrSkip is a fishing forecast tool. It gives separate bite and conditions scores plus one verdict. It asks for a location first, then takes a date and beach, pier, inshore, offshore or lake and a target fish to get a score, bait, lure and rig picks with diagrams, fish photos for identification, places to try, saved favorite spots, hour by hour conditions, the best hours, a tide chart and the reasons behind the score.">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#075063"><meta name="apple-mobile-web-app-title" content="FishOrSkip">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -74,7 +74,8 @@ h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:n
 
 <style>
 #verdict{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding:24px 0 18px}
-#score{font-size:80px;line-height:1;padding:8px 16px 12px;border-radius:12px;min-width:122px;text-align:center}#word{font-size:38px}#why{margin:6px 0 0}
+#score{font-size:80px;line-height:1;padding:8px 16px 12px;border-radius:12px;min-width:122px;text-align:center}#word{font-size:38px}#why{margin:0 0 18px}#say{margin:4px 0 0;font-size:18px;font-weight:500;line-height:1.35}
+#two{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:16px}#two b{display:flex;justify-content:space-between;align-items:baseline}#two .num{font-size:30px}#two i,.bar i{display:block;height:100%}#two .t{height:12px;border-radius:6px;background:var(--line);overflow:hidden}#two small{display:block;font-size:14px;color:var(--soft);margin-top:4px}
 #alerts p{background:var(--hot);color:#1d0700;padding:10px 14px;border-radius:6px;max-width:none;font-weight:500}
 #chart{display:block;width:100%;height:290px}
 #msg{padding:16px 0;margin:0}
@@ -84,18 +85,18 @@ h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:n
 </style>
 <main>
 <div class="wrap"><p id="msg" role="status">Loading conditions…</p>
-<div id="out1" hidden><div id="verdict"><div class="num" id="score"></div><div><h2 id="word" style="margin:0"></h2><p id="why"></p></div></div><div id="alerts"></div></div></div>
+<div id="out1" hidden><div id="verdict"><div class="num" id="score"></div><div><h2 id="word" style="margin:0"></h2><p id="say"></p></div></div><div id="two"></div><p id="why"></p><div id="alerts"></div></div></div>
 <svg id="chart" role="img" aria-label="The day from midnight to midnight, with tide height where there is one and the best fishing window marked" hidden></svg>
 <div id="out2" hidden><div class="wrap"><dl class="facts" id="facts"></dl></div>
 <style>
 #hrs{overflow-x:auto;padding:0 0 8px}#hrs table{border-collapse:separate;border-spacing:3px 0;font-size:15px}#hrs th,#hrs td{padding:7px 8px;text-align:center;white-space:nowrap;font-weight:400}#hrs thead th{font-size:14px}#hrs th[scope=row],#hrs thead th:first-child{position:sticky;left:0;z-index:2;background:var(--bg)}#hrs th[scope=row]{background:var(--bg);text-align:left;color:var(--soft);font-size:14px;padding-left:0}
 #hrs .c{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:22px;border-radius:6px;min-width:52px}#hrs .past{opacity:.45}#hrs .best{border-bottom:3px solid var(--hot);font-weight:600}
 </style>
-<div class="wrap"><section style="padding-top:6px"><h2>Hour by hour</h2><div id="hrs" tabindex="0" role="region" aria-label="Hour by hour conditions"></div><p class="small">Hourly scores use weather, tide, light and moon. The day score also counts season, recent weather and reports. The orange line marks the best window. <span id="upd"></span></p></section></div>
+<div class="wrap"><section style="padding-top:6px"><h2>Hour by hour</h2><div id="hrs" tabindex="0" role="region" aria-label="Hour by hour conditions"></div><p class="small">Hourly bite uses tide, light, moon, pressure and surf. The day’s bite also counts season, recent weather and reports. The orange line marks the best window. <span id="upd"></span></p></section></div>
 
 <style>
 #days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px}
-#days button{flex:0 0 76px;padding:8px 4px;line-height:1.25;font-weight:500}#days .num{display:block;font-size:28px;border-radius:6px;margin:4px 2px;padding:3px 0 5px}
+#days small{display:block;margin-top:5px;font-size:13px;font-weight:400;text-align:left;padding-left:6px}#days button{flex:0 0 80px;padding:8px 4px;line-height:1.25;font-weight:500}#days .num{display:block;font-size:28px;border-radius:6px;margin:4px 2px;padding:3px 0 5px}
 #days button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 2px var(--hot);font-weight:600}
 .f{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
 .f b{font-weight:600}.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--hot)}
@@ -118,12 +119,12 @@ h3{font-size:19px;margin:0 0 6px}#rig svg{display:block;width:100%;max-width:400
 <div class="pair"><figure id="fishF"><img id="fishI" alt="" decoding="async" referrerpolicy="no-referrer"><figcaption><p><b id="fishN"></b> <i id="fishS"></i></p><p id="fishID"></p><p class="small" id="fishC"></p></figcaption></figure>
 <div><h3 id="rigH"></h3><p id="rigW"></p><div id="rig"></div><p id="rigG"></p></div></div>
 <p id="tgHow"></p><dl id="bait"></dl><div id="mon" role="img"></div><p class="small" id="monT"></p><div id="spots"></div><p class="small">Rigs, baits, places and depths are general starting points, not current reports. Check access, closures and conditions before you go.</p></section>
-<section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">A dash means there's no weather forecast yet or not enough data to score.</p></section>
+<section><h2 id="daysH">Compare the days ahead</h2><div id="days"></div><p class="small">Cond. is conditions. A dash means there's no weather forecast yet.</p></section>
 <style>
 #rp article{border-top:1px solid var(--line);padding:12px 0}#rp p{margin:0 0 4px}#rp .m{font-weight:600}
 </style>
-<section id="rpS" hidden><h2 id="rpH"></h2><div id="rp"></div><p class="small">Short summaries of published reports, updated weekly and hidden after 14 days. They don’t change the score. A fish being reported doesn’t mean its season is open, so check the rules.</p></section>
-<section><h2>What went into the score</h2><div id="factors"></div></section>
+<section id="rpS" hidden><h2 id="rpH"></h2><div id="rp"></div><p class="small">Short summaries of published reports, updated weekly and hidden after 14 days. They don’t change the scores. A fish being reported doesn’t mean its season is open, so check the rules.</p></section>
+<section><h2>What went into the scores</h2><h3>Conditions</h3><div id="factC"></div><h3 style="margin-top:22px">Bite</h3><div id="factors"></div><p class="small">The overall score leans on the weaker of the two, so a great bite can’t cover for bad conditions.</p></section>
 <section><h2 id="spH">What's usually biting</h2><div class="sp" id="species"></div><p>Tap a fish for its photo, rig and places to try.</p><p class="small">General seasonal patterns, not a count of recent catches. Check current seasons, sizes and bag limits before you keep fish. <a id="regs" target="_blank" rel="noopener">Look up the rules</a></p></section>
 
 <style>
@@ -161,7 +162,12 @@ const dist=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)/2*R),y=c-a;return Math.hypot
 const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 
 /* ---------- Tunable settings: change these to match how you fish ---------- */
-const WEIGHT={beach:{weather:32,tide:22,time:10,moon:8,season:18,reports:10,recent:10},pier:{weather:30,tide:20,time:10,moon:8,season:20,reports:12,recent:8},inshore:{weather:28,tide:26,time:10,moon:8,season:18,reports:10,recent:10},offshore:{weather:48,tide:6,time:6,moon:8,season:20,reports:12,recent:8},lake:{weather:40,tide:0,time:18,moon:10,season:20,reports:12,recent:12}};
+/* Two scores. BITE: how active the fish should be. CONDITIONS: how fishable and safe it is.
+   WEIGHT sets what counts toward the bite, by type of fishing. */
+const WEIGHT={beach:{season:24,tide:24,time:12,recent:12,reports:12,pressure:8,moon:8,surf:10},pier:{season:28,tide:24,time:12,recent:10,reports:14,pressure:8,moon:8},inshore:{season:24,tide:30,time:12,recent:12,reports:12,pressure:8,moon:8},offshore:{season:36,tide:10,time:12,recent:14,reports:20,pressure:8,moon:10},lake:{season:28,time:22,recent:16,reports:14,pressure:14,moon:10}};
+/* How much a great bite can make up for poor conditions: 0 = not at all */
+const EASE={beach:.15,pier:.3,inshore:.12,offshore:0,lake:.15};
+const verdict=(b,c,m)=>{const k=c+(100-c)*EASE[m];return .6*Math.min(b,k)+.4*(b+k)/2};
 // wind in mph and seas in feet: [comfortable, unfishable]
 const LIMIT={beach:{wind:[10,25],sea:[2,6],hours:3},pier:{wind:[12,28],sea:[3,8],hours:3},inshore:{wind:[8,22],sea:null,hours:3},offshore:{wind:[8,20],sea:[2,5],hours:6},lake:{wind:[10,22],sea:null,hours:3}};
 /* Season strings: January to December, 0 = rare, 3 = peak. Modes: b beach, p pier, i inshore, o offshore, l lake */
@@ -489,14 +495,19 @@ async function alerts(pt){const j=await getJ(`https:/\/api.weather.gov/alerts/ac
 /* Scoring */
 const ramp=(x,[good,bad])=>clamp(100*(bad-x)/(bad-good));
 function tideAt(T,date,h){let a,b;for(const t of T){const x=diffD(t.date,date)*24+t.h;if(x<=h)a={...t,x};else{b={...t,x};break}}if(!a||!b||b.x-a.x>16)return null;const f=(h-a.x)/(b.x-a.x);return{v:a.v+(b.v-a.v)*(1-Math.cos(Math.PI*f))/2,move:Math.sin(Math.PI*f),up:b.v>a.v,toHigh:Math.min(a.type=='H'?h-a.x:99,b.type=='H'?b.x-h:99)}}
+/* Which way the water is from shore, for the beach and pier. A rough guess from the coast you are on; unknown in the Keys. */
+const shore=(p,m)=>/beach|pier/.test(m)&&!(p.lat<25.3&&p.lng>-83)?guess(p):null;
 function hourAt(S,date,h,A){const k=date+'T'+p2(h),W=S.wx,m=S.mode,L=LIMIT[m],o={h};
  const g=(M,n)=>M?.[n]?.get(k)??null;o.wind=g(W,'wind_speed_10m');o.gust=g(W,'wind_gusts_10m');o.code=g(W,'weather_code');o.temp=g(W,'temperature_2m');o.dir=g(W,'wind_direction_10m');o.rain=g(W,'precipitation_probability');const s=g(S.sea,'sea');o.sea=s==null?null:s*3.28084;o.per=g(S.sea,'per');const c=g(S.sea,'sst');o.sst=c==null?null:c*1.8+32;
- if(o.wind!=null&&!(m=='offshore'&&o.sea==null)){const ps=[ramp(Math.max(o.wind,(o.gust||0)*.7),L.wind)];if(L.sea&&o.sea!=null)ps.push(ramp(o.sea,L.sea));let w=.7*Math.min(...ps)+.3*mean(ps);if(o.code>=51)w-=o.code>=63?25:12;if(o.temp!=null&&(o.temp<45||o.temp>95))w-=10;
-  const p1=W.pressure_msl.get(k),p0=W.pressure_msl.get((h>=3?date:addD(date,-1))+'T'+p2((h+21)%24));if(p1!=null&&p0!=null){o.dp=p1-p0;if(o.dp<-.5&&o.dp>-3)w+=5;if(o.dp>3)w-=8}if(o.code>=95)w=0;o.weather=clamp(w)}
+ const p1=W?.pressure_msl.get(k),p0=W?.pressure_msl.get((h>=3?date:addD(date,-1))+'T'+p2((h+21)%24));if(p1!=null&&p0!=null){o.dp=p1-p0;o.pressure=o.dp<-3?55:o.dp<-.5?88:o.dp<=.8?68:o.dp<=3?50:32}
+ if(m=='beach'&&o.sea!=null)o.surf=o.sea<.8?48:o.sea<1.5?68:o.sea<=3?92:o.sea<=4?70:o.sea<=5?48:30;
+ if(o.wind!=null&&!(m=='offshore'&&o.sea==null)){let wv=Math.max(o.wind,(o.gust||0)*.7),sv=o.sea;const sh=shore(S.place,m);if(sh!=null&&o.dir!=null){o.on=Math.cos((o.dir-sh)*R);wv*=1+.2*o.on}if(m=='offshore'&&o.per)sv*=clamp(1+(6-o.per)*.08,.85,1.25);
+  const ps=[ramp(wv,L.wind)];if(L.sea&&sv!=null)ps.push(ramp(sv,L.sea));let w=.7*Math.min(...ps)+.3*mean(ps);if(o.code>=51)w-=o.code>=63?25:12;if(o.temp!=null)w-=o.temp<40||o.temp>97?18:o.temp<48||o.temp>93?8:0;if(o.code>=95)w=0;
+  if(o.wind>=L.wind[1]||L.sea&&o.sea>=L.sea[1])w=Math.min(w,m=='offshore'?15:25);o.cond=clamp(w)}
  const t=S.tide&&tideAt(S.tide,date,h+.5);if(t){o.t=t;o.tide=m=='beach'?clamp(35+65*Math.max(0,1-Math.max(0,t.toHigh-1)/3.5)):clamp(30+70*t.move-(m=='inshore'&&t.up?8:0))}
  const n=Math.min(...[A.sun.rise,A.sun.set].filter(x=>x!=null).map(x=>Math.abs(h+.5-x)),12),day=h+.5>A.sun.rise&&h+.5<A.sun.set;o.time=n<=1?100:day?clamp(100-18*(n-1),50):{beach:60,pier:65,inshore:50,offshore:20}[m];
  const mj=Math.min(...A.major.map(x=>Math.abs(x-h-.5)),12),mn=Math.min(...A.minor.map(x=>Math.abs(x-h-.5)),12),ph=60+40*Math.cos(4*Math.PI*A.phase);o.moon=.5*ph+.5*(mj<=1?100:mn<=.6?85:40);
- const w=WEIGHT[m];let a=0,b=0;for(const f of['weather','tide','time','moon'])if(o[f]!=null){a+=o[f]*w[f];b+=w[f]}o.total=a/b;return o}
+ const w=WEIGHT[m];let a=0,b=0;for(const f of['tide','time','moon','pressure','surf'])if(o[f]!=null&&w[f]){a+=o[f]*w[f];b+=w[f]}o.bite=a/b;o.all=o.cond==null?null:verdict(o.bite,o.cond,m);return o}
 /* Recent weather: compares the day with the three days before it. Starts at 80 when things are steady. */
 function recent(S,date,tg){const W=S.wx,m=S.mode;if(!W)return null;const span=(M,k,from,to)=>{const o=[];for(let d=from;d<=to;d++)for(let h=0;h<24;h++){const v=M?.[k]?.get(addD(date,d)+'T'+p2(h));if(v!=null)o.push(v)}return o};
  const t0=span(W,'temperature_2m',0,0),t1=span(W,'temperature_2m',-3,-1);if(t0.length<20||t1.length<60)return null;let v=80;const why=[],hardy=tg&&(HOW[tg.n]?.[1]&&HOW[tg.n][1]<=58||/crappie|Walleye|perch|pike|trout/i.test(tg.n));
@@ -509,23 +520,25 @@ function seasonFor(S,date){const r=(S.mode=='lake'?lakes:region)(S.place.lat,S.p
 const logs=()=>{const l=store.get('fishlog',[]);return Array.isArray(l)?l:[]};
 const mine=S=>logs().filter(e=>e.mode==S.mode&&dist(S.place.lat,S.place.lng,e.lat,e.lng)<40);
 function rate(S,date){const today=iso(new Date()),nowH=Math.ceil((Date.now()-midnight(date,S.place.tz))/36e5),late=date==today&&nowH>S.from,over=late&&S.to-nowH<2,start=late&&!over?nowH:S.from,A=astro(date,S.place),H=[...Array(24)].map((_,h)=>hourAt(S,date,h,A)),m=S.mode,n=Math.min(LIMIT[m].hours,S.to-start),W={...WEIGHT[m]};
- let best=null;for(let s=start;s+n<=S.to;s++){const w=H.slice(s,s+n),v=mean(w.map(x=>x.total))-(w.some(x=>x.code>=95)?30:0);if(!best||v>best.v+.01)best={v,s,e:s+n,w}}
- const r={date,A,H,best,over,late,f:{},warn:[],cap:100},f=r.f;
- for(const k of['weather','tide','time','moon']){const v=best.w.map(x=>x[k]).filter(x=>x!=null);f[k]=v.length==n?mean(v):null}
+ let best=null;for(let s=start;s+n<=S.to;s++){const w=H.slice(s,s+n),v=mean(w.map(x=>x.all??x.bite))-(w.some(x=>x.code>=95)?30:0);if(!best||v>best.v+.01)best={v,s,e:s+n,w}}
+ const r={date,A,H,best,over,late,f:{},warn:[],cap:100,bcap:100},f=r.f;
+ for(const k of['cond','tide','time','moon','pressure','surf']){const v=best.w.map(x=>x[k]).filter(x=>x!=null);f[k]=v.length==n?mean(v):null}
  const sea=seasonFor(S,date),tg=S.target&&sea?.list.find(x=>x.n==S.target)||null,my=mine(S).filter(e=>!tg||!e.fish||e.fish==tg.n),trips=my.filter(e=>{const g=Math.abs(diffD('2023'+e.date.slice(4).replace('02-29','02-28'),'2023'+date.slice(4).replace('02-29','02-28')));return e.kind=='trip'&&e.date<date&&Math.min(g,365-g)<=30});
- r.sea=sea;r.trips=trips;r.tg=tg;let ss=sea?.score??null;if(tg){W.season*=2;ss=[5,40,70,100][tg.s];r.cap=[35,58,100,100][tg.s];const h=HOW[tg.n],w=best.w.map(x=>x.sst).filter(x=>x!=null);if(h?.[1]&&w.length){r.sst=mean(w);const off=Math.max(h[1]-r.sst,r.sst-h[2],0);r.off=off;ss=.6*ss+.4*clamp(100-8*off,10)}}
+ r.sea=sea;r.trips=trips;r.tg=tg;let ss=sea?.score??null;if(tg){W.season*=2;ss=[5,40,70,100][tg.s];r.bcap=[20,45,100,100][tg.s];const h=HOW[tg.n],w=best.w.map(x=>x.sst).filter(x=>x!=null);if(h?.[1]&&w.length){r.sst=mean(w);const off=Math.max(h[1]-r.sst,r.sst-h[2],0);r.off=off;ss=.6*ss+.4*clamp(100-8*off,10)}}
  const ts=mean(trips.map(e=>e.rate)),tw=Math.min(.6,trips.length*.15);f.season=ts==null?ss:ss!=null?ss*(1-tw)+ts*tw:ts;
- const ref=date<today?date:today;r.rep=diffD(date,ref)<=14?my.filter(e=>{const g=diffD(ref,e.date);return g>=0&&g<=14&&(e.kind=='report'||e.date!=date)}):[];f.reports=mean(r.rep.map(e=>e.rate));r.rec=recent(S,date,tg);f.recent=r.rec?.v??null;if(r.rec&&r.rec.v<=45)r.cap=Math.min(r.cap,r.rec.v<=25?59:74);
- let a=0,b=0;for(const k in W)if(f[k]!=null){a+=f[k]*W[k];b+=W[k]}r.score=a/b;
- r.noWx=f.weather==null;
+ const ref=date<today?date:today;r.rep=diffD(date,ref)<=14?my.filter(e=>{const g=diffD(ref,e.date);return g>=0&&g<=14&&(e.kind=='report'||e.date!=date)}):[];f.reports=mean(r.rep.map(e=>e.rate));r.rec=recent(S,date,tg);f.recent=r.rec?.v??null;if(r.rec&&r.rec.v<=45)r.bcap=Math.min(r.bcap,r.rec.v<=25?48:68);
+ let a=0,b=0;for(const k in W)if(f[k]!=null){a+=f[k]*W[k];b+=W[k]}r.bite=Math.round(Math.min(a/b,r.bcap));
+ r.noWx=f.cond==null;
  if(!r.noWx){const mx=k=>Math.max(...best.w.map(x=>x[k]??0)),L=LIMIT[m];const cap=(c,t)=>{r.cap=Math.min(r.cap,c);r.warn.push(t)};
   if(best.w.some(x=>x.code>=95))cap(15,'Thunderstorms are forecast during the best window.');else{const th=H.slice(start,S.to).filter(x=>x.code>=95);if(th.length)r.warn.push('Thunderstorms are possible around '+hr(th[0].h)+'.')}
   if(L.sea&&mx('sea')>=L.sea[1])cap(m=='offshore'?20:35,`Seas reach ${mx('sea').toFixed(1)} ft.`);
   if(mx('wind')>=L.wind[1]||mx('gust')>=L.wind[1]*1.4)cap(m=='offshore'?20:35,`Wind reaches ${Math.round(mx('wind'))} mph with gusts to ${Math.round(mx('gust'))}.`);
-  if(f.weather<20)r.cap=Math.min(r.cap,m=='offshore'?29:40)}
+  if(f.cond<20)r.cap=Math.min(r.cap,m=='offshore'?29:40)}
  const t0=midnight(date,S.place.tz);for(const x of S.alerts||[])if(x.a<t0+S.to*36e5&&x.b>t0+start*36e5){const bad=/hurricane|tropical|tornado|storm|gale/i.test(x.event)||(m=='offshore'&&/small craft|marine|hazardous seas/i.test(x.event))||(m=='beach'&&/high surf/i.test(x.event))||(m=='lake'&&/small craft|lake wind|high wind/i.test(x.event));if(bad)r.cap=Math.min(r.cap,/statement|watch/i.test(x.event)?45:20);r.warn.push('National Weather Service: '+x.event+'.')}
- r.score=Math.round(Math.min(r.score,r.cap));
- r.word=r.noWx?(m=='offshore'?'Can\u2019t call it without weather':'Early outlook, no weather yet'):r.score>=75?'Fish it! Great day':r.score>=60?'Fish it, good day':r.score>=45?'Toss-up, fair day':r.score>=30?'Skip it, poor day':'Skip it, bad day';return r}
+ r.cond=r.noWx?null:Math.round(Math.min(f.cond,r.cap));r.score=r.noWx?null:Math.round(Math.min(verdict(r.bite,r.cond,m),r.cap));
+ const bl=r.bite>=65?2:r.bite>=45?1:0,cl=r.noWx?0:r.cond>=65?2:r.cond>=45?1:0;
+ r.word=r.noWx?'Too early to call':r.score>=75?'Fish it!':r.score>=60?'Fish it':r.score>=45?'Toss-up':'Skip it';
+ r.say=r.noWx?['Slow bite expected','Fair bite expected','Good bite expected'][bl]+', but there\u2019s no wind'+(LIMIT[m].sea?' and sea':'')+' forecast to judge yet.':r.cond<=20&&r.cap<=20?['Slow bite, and','Fair bite, but','Good bite, but'][bl]+(best.w.some(x=>x.code>=95)?' thunderstorms make it unsafe.':m=='offshore'?' unsafe conditions.':' conditions are too rough.'):[['Slow bite and rough conditions.','Slow bite, fair conditions.','Easy conditions, but a slow bite.'],['Fair bite, but rough conditions.','Fair bite, fair conditions.','Good conditions, fair bite.'],['Good bite, but rough conditions.','Good bite, fair conditions.','Good bite, good conditions.']][bl][cl];return r}
 
 /* Florida report regions: id, name, FishingBooker page, anchor towns. A place uses its nearest anchor within 75 miles. */
 const FLA=[
@@ -617,8 +630,8 @@ let cur=null;
 function fishList(){const l=seasonFor(S,S.date)?.list||[],w=['rare','slow','good','peak'],o=l.map(x=>`<option value="${x.n}">${x.n} (${w[x.s]})</option>`).join('');if(!l.some(x=>x.n==S.target))S.target='';
  $('target').innerHTML='<option value="">Any fish</option>'+o;$('target').value=S.target;$('l-fish').innerHTML='<option value="">Mixed or not sure</option>'+l.map(x=>`<option>${x.n}</option>`).join('');$('l-fish').value=S.target}
 function hours(r){const L=LIMIT[S.mode],hs=r.H.slice(S.from,S.to),now=S.date==iso(new Date())?(Date.now()-midnight(S.date,S.place.tz))/36e5:-1,b=r.best;
- const v=x=>x.weather==null?null:Math.round(x.code>=95?Math.min(x.total,15):x.wind>=L.wind[1]||L.sea&&x.sea>=L.sea[1]?Math.min(x.total,35):x.total),c=x=>x.h+1<=now?'past':'',R=(n,f)=>hs.some(x=>f(x)!=='–')?`<tr><th scope="row">${n}</th>${hs.map(x=>`<td class="${c(x)}">${f(x)}</td>`).join('')}</tr>`:'';
- $('hrs').innerHTML=`<table><thead><tr><th></th>${hs.map(x=>`<th scope="col" class="${c(x)} ${x.h>=b.s&&x.h<b.e?'best':''}">${hr(x.h)}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Score</th>${hs.map(x=>{const q=v(x);return`<td class="c ${q==null?'n':tone(q)} ${c(x)}">${q??'–'}</td>`}).join('')}</tr>`+R('Wind mph',x=>x.wind==null?'–':compass(x.dir??0)+' '+Math.round(x.wind))+R('Gusts',x=>x.gust==null?'–':Math.round(x.gust))+(L.sea?R('Seas ft',x=>x.sea==null?'–':x.sea.toFixed(1)):'')+R('Rain',x=>x.rain==null?'–':x.rain+'%')+'</tbody></table>';
+ const v=x=>x.all==null?null:Math.round(x.code>=95?Math.min(x.all,15):x.wind>=L.wind[1]||L.sea&&x.sea>=L.sea[1]?Math.min(x.all,S.mode=='offshore'?20:35):x.all),c=x=>x.h+1<=now?'past':'',R=(n,f)=>hs.some(x=>f(x)!=='–')?`<tr><th scope="row">${n}</th>${hs.map(x=>`<td class="${c(x)}">${f(x)}</td>`).join('')}</tr>`:'';
+ $('hrs').innerHTML=`<table><thead><tr><th></th>${hs.map(x=>`<th scope="col" class="${c(x)} ${x.h>=b.s&&x.h<b.e?'best':''}">${hr(x.h)}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Overall</th>${hs.map(x=>{const q=v(x);return`<td class="c ${q==null?'n':tone(q)} ${c(x)}">${q??'–'}</td>`}).join('')}</tr>`+R('Bite',x=>Math.round(x.bite))+R('Conditions',x=>x.cond==null?'–':Math.round(x.cond))+R('Wind mph',x=>x.wind==null?'–':compass(x.dir??0)+' '+Math.round(x.wind))+R('Gusts',x=>x.gust==null?'–':Math.round(x.gust))+(L.sea?R('Seas ft',x=>x.sea==null?'–':x.sea.toFixed(1)):'')+R('Rain',x=>x.rain==null?'–':x.rain+'%')+'</tbody></table>';
  const cells=$('hrs').querySelectorAll('thead th'),i=Math.max(0,(now>S.from?Math.floor(now):S.from)-S.from);$('hrs').scrollLeft=i?cells[i+1]?.offsetLeft-90:0;
  $('upd').textContent=S.at?'Updated '+S.at.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'.':''}
 /* Summary line and favorite spots */
@@ -649,10 +662,11 @@ function targetPanel(r){const t=r.tg;$('tg').hidden=!t;if(!t)return;const m=S.mo
  else{const l=SPOTS.map((x,i)=>({i,n:x[0],d:dist(S.place.lat,S.place.lng,x[1],x[2]),ok:x[3].includes(m[0])&&x[4].split(',').includes(t.n)})).filter(x=>x.ok&&x.d<90).sort((a,b)=>a.d-b.d).slice(0,3);
   H=l.map(x=>`<div><span><b>${esc(x.n)}</b>, ${Math.round(x.d)<1?'here':Math.round(x.d)+' miles away'}</span>${S.place.name==x.n?'<b>Set now</b>':`<button type="button" data-sp="${x.i}">Check it</button>`}</div>`).join('')+`<div><span><a href="${q({beach:'beach access fishing',pier:'fishing pier',inshore:'boat ramp or fishing access',lake:'fishing lake'}[m]+(gpsN(S.place.name)?' near me':' near '+S.place.name))}" target="_blank" rel="noopener">${l.length?'More places':'Find places'} on the map</a></span></div>`}
  $('spots').innerHTML=H}
-function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,hide=r.noWx&&m=='offshore';for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',false);
- $('score').textContent=hide?'?':r.score;$('score').className='num '+(r.noWx?'n':tone(r.score));bar();$('word').textContent=r.word;
- const tgn=r.tg?r.tg.n:'',names={weather:LIMIT[m].sea?'wind and seas':'weather',tide:'tide',time:'light',moon:'moon',season:tgn?tgn+' season':'season',reports:'reports',recent:'recent weather'},ok=Object.keys(f).filter(k=>f[k]!=null).sort((x,y)=>f[y]-f[x]);
- $('why').textContent=`${nice(S.date)}, ${short(S.place.name)==='My location'?'your location':S.place.name}. ${hide?`Tide, light and moon look best from ${hr(b.s)} to ${hr(b.e)}, but don\u2019t plan a run until you have a wind and sea forecast.`:`${r.over?'Your fishing hours are over for today. The best window was':r.score<30?'Least bad window':r.late?'Best window left today':'Best window'}: ${hr(b.s)} to ${hr(b.e)}. Strongest: ${names[ok[0]]}. Weakest: ${names[ok.at(-1)]}.`}${!r.noWx&&diffD(S.date,iso(new Date()))>6?' This is more than a week out, so check again closer to the day.':''}${r.tg&&r.tg.s<2?` It\u2019s ${r.tg.s?'a slow month':'the wrong time of year'} for ${tgn}, which holds the score down.`:''}`;
+function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,hide=r.noWx;for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',false);
+ $('score').textContent=r.noWx?'?':r.score;$('score').className='num '+(r.noWx?'n':tone(r.score));bar();$('word').textContent=r.word;$('say').textContent=r.say;
+ $('two').innerHTML=[['Bite',r.bite,'How active the fish should be'],['Conditions',r.cond,'How fishable '+(m=='offshore'?'and safe ':'')+'it is']].map(x=>`<div><b>${x[0]}<span class="num">${x[1]??'?'}</span></b><div class="t"><i class="${x[1]==null?'n':tone(x[1])}" style="width:${x[1]??0}%"></i></div><small>${x[2]}</small></div>`).join('');
+ const tgn=r.tg?r.tg.n:'',names={pressure:'air pressure',surf:'surf',tide:'tide',time:'light',moon:'moon',season:tgn?tgn+' season':'season',reports:'reports',recent:'recent weather'},ok=Object.keys(f).filter(k=>f[k]!=null&&k!='cond').sort((x,y)=>f[y]-f[x]);
+ $('why').textContent=`${nice(S.date)}, ${short(S.place.name)==='My location'?'your location':S.place.name}. ${hide?`Tide, light and moon look best from ${hr(b.s)} to ${hr(b.e)}, but check back when there\u2019s a forecast.`:`${r.over?'Your fishing hours are over for today. The best window was':r.score<30?'Least bad window':r.late?'Best window left today':'Best window'}: ${hr(b.s)} to ${hr(b.e)}. Helping the bite: ${names[ok[0]]}. Hurting it: ${names[ok.at(-1)]}.`}${!r.noWx&&diffD(S.date,iso(new Date()))>6?' This is more than a week out, so check again closer to the day.':''}${r.tg&&r.tg.s<2?` It\u2019s ${r.tg.s?'a slow month':'the wrong time of year'} for ${tgn}, which holds the bite score down.`:''}`;
  $('alerts').innerHTML=r.warn.map(x=>`<p>${esc(x)}</p>`).join('');
  const w=b.w,av=k=>mean(w.map(x=>x[k]).filter(x=>x!=null)),F=[];
  if(av('wind')!=null)F.push(['Wind',`${compass(w[w.length>>1].dir??0)} ${Math.round(av('wind'))} mph`],['Gusts',Math.round(Math.max(...w.map(x=>x.gust??0)))+' mph']);
@@ -662,17 +676,22 @@ function render(){fishList();const r=cur=rate(S,S.date),b=r.best,f=r.f,m=S.mode,
  targetPanel(r);news();hours(r);draw();
  const ds=[];for(let d=S.a;d<=S.b;d=addD(d,1))ds.push(rate(S,d));const good=ds.filter(d=>!d.noWx),top=good.length>1?good.reduce((x,y)=>y.score>x.score?y:x):null;
  $('daysH').textContent=top?`${nice(top.date)} scores highest`:'Days around your date';
- $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${d.date}" aria-pressed="${d.date==S.date}">${nice(d.date,{weekday:'short'})}<span class="num ${d.noWx?'n':tone(d.score)}">${d.noWx?'–':d.score}</span>${nice(d.date,{month:'short',day:'numeric'})}</button>`).join('');
+ $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${d.date}" aria-pressed="${d.date==S.date}">${nice(d.date,{weekday:'short'})}<span class="num ${d.noWx?'n':tone(d.score)}">${d.noWx?'–':d.score}</span>${nice(d.date,{month:'short',day:'numeric'})}<small>Bite ${d.bite}<br>Cond. ${d.cond??'–'}</small></button>`).join('');
  const near=S.tide?.filter(t=>t.date==S.date)||[],mid=w[w.length>>1],u=S.usual,dp=av('dp');
- const X={weather:[LIMIT[m].sea?'Weather and seas':'Weather',f.weather==null?(S.hasW?(LIMIT[m].sea?'Weather or sea data':'Weather data')+' is missing for this day.':'Forecasts only reach about 16 days out.')+(m=='offshore'?' Offshore needs both.':''):`Judged on wind${LIMIT[m].sea?' and seas':''} for ${m} fishing.`+(dp==null?'':dp<-.5?' Pressure is falling.':dp>.5?' Pressure is rising.':' Pressure is steady.')],
+ const lw=av('on'),C=f.cond==null?(S.hasW?(LIMIT[m].sea?'Weather or sea data':'Weather data')+' is missing for this day.':'Forecasts only reach about 16 days out.')+(m=='offshore'?' Offshore needs both wind and seas.':''):`Wind averages ${Math.round(av('wind'))} mph`+(lw==null||Math.abs(lw)<.35?'':lw>0?', blowing off the water, which makes it harder to fish from shore':', blowing off the land, which is easier to fish from shore')+(LIMIT[m].sea?av('sea')==null?'. No sea data, so this is wind only':`. Seas average ${av('sea').toFixed(1)} ft`+(m=='offshore'&&av('per')?av('per')<5?', close together, so a rougher ride than the height suggests':av('per')>=8?', well spaced, so an easier ride than the height suggests':'':''):'')+`. For ${m} fishing, wind of ${LIMIT[m].wind[0]} mph starts to cost points and ${LIMIT[m].wind[1]} mph is a skip`+(LIMIT[m].sea?`; for seas it\u2019s ${LIMIT[m].sea[0]} and ${LIMIT[m].sea[1]} ft`:'')+'.';
+ const row=(t,v,x)=>`<div class="f"><b>${t}<br><span class="small">${v==null?'Not counted':Math.round(v)+' of 100'}</span></b><div>${v==null?'':`<div class="bar"><i style="width:${v}%"></i></div>`}<p>${esc(x)}</p></div></div>`;
+ $('factC').innerHTML=row(LIMIT[m].sea?'Wind and seas':'Wind and weather',r.cond,C);
+ const X={
  recent:['Recent weather',r.rec?(r.rec.why.length?r.rec.why.join('. ')+'.':'Steady compared with the three days before.'):'Not enough weather data for the days before this one.'],
  tide:['Tide',f.tide==null?'No tide data for this location.':(near.map(t=>`${t.type=='H'?'High':'Low'} ${hr(t.h)}, ${(t.v.toFixed(1)).replace(/^-0\.0$/,'0.0')} ft`).join('; ')+'. '+(m=='beach'?'The hours around high tide score best from the beach.':'Moving water scores best, slack water worst.'))],
  time:['Time of day',`Sunrise ${r.A.sun.rise==null?'–':hr(r.A.sun.rise)}, sunset ${r.A.sun.set==null?'–':hr(r.A.sun.set)}. Low light scores best.`],
+ pressure:['Air pressure',f.pressure==null?'No pressure forecast for this day.':dp<-.5?'Falling ahead of weather, which often turns fish on.':dp>.8?'Rising, which often slows the bite.':'Steady.'],
+ surf:['Surf',f.surf==null?'No surf data for this day.':'Light, rolling surf stirs up food. Flat water or heavy surf scores lower.'],
  moon:['Moon',`${r.A.name}, ${Math.round(r.A.lit*100)}% lit. Major feeding periods near ${r.A.major.filter(x=>x>=0&&x<24).map(hr).join(' and ')||'none'}. Evidence for moon effects is mixed, so it counts lightly.`],
  season:['Season and history',(r.tg?`${r.tg.n}: ${['rare','slow','good','peak'][r.tg.s]} in ${nice(S.date,{month:'long'})}${r.sst!=null?', adjusted for water temperature':''}.`:r.sea?`Typical ${nice(S.date,{month:'long'})} fishing for the ${r.sea.region}.`:'No seasonal guide for this area.')+(r.trips.length?` Includes ${r.trips.length} of your own trips.`:'')+(u?` In the past five years, this time of year averaged highs of ${Math.round(u.temp)}°F, and wind stayed under 15 mph all day ${Math.round(u.calm*100)}% of the time${m=='offshore'?' (measured at your town, not offshore)':''}.`:'')],
  reports:['Fishing reports',r.rep.length?`Average of ${r.rep.length} recent ${r.rep.length>1?'entries':'entry'} in your log.`:'None recorded in the last 14 days, so this isn\u2019t counted. Add one below.']};
- if(m=='lake')delete X.tide;
- $('factors').innerHTML=Object.keys(X).map(k=>`<div class="f"><b>${X[k][0]}<br><span class="small">${f[k]==null?'Not counted':Math.round(f[k])+' of 100'}</span></b><div>${f[k]==null?'':`<div class="bar"><i style="width:${f[k]}%"></i></div>`}<p>${esc(X[k][1])}</p></div></div>`).join('');
+ if(m=='lake')delete X.tide;if(m!='beach')delete X.surf;
+ $('factors').innerHTML=Object.keys(X).sort((x,y)=>(WEIGHT[m][y]||0)-(WEIGHT[m][x]||0)).map(k=>row(X[k][0],f[k],X[k][1])).join('');
  $('spH').textContent=`What\u2019s usually biting in ${nice(S.date,{month:'long'})}`;
  $('species').innerHTML=r.sea?r.sea.list.filter(x=>x.s).slice(0,8).map(x=>`<div><span><button type="button" data-f="${x.n}">${x.n}</button><br><span class="small">${BAIT[x.n]?.[0]||''}${PACK[x.n]?'<br>Ready-made: '+PACK[x.n]:''}</span></span><b>${['','Slow','Good','Peak'][x.s]}</b></div>`).join(''):'<p>No seasonal guide for this area yet.</p>';
  const g=q=>'https:/\/www.google.com/search?q='+encodeURIComponent(q),st=S.place.name.split(', ')[1]||'',pt=point();
