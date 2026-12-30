@@ -1,0 +1,591 @@
+{
+ "state": "Florida",
+ "checked": "2026-12-30",
+ "fish": {
+  "Redfish": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+   "rules": [
+    {
+     "in": [
+      "irl"
+     ],
+     "release": 1,
+     "note": "No redfish may be kept in the Indian River Lagoon region."
+    },
+    {
+     "in": [
+      "ne",
+      "ph",
+      "bb"
+     ],
+     "size": "18 to 27 inches total length",
+     "bag": "1 per person, 4 per boat"
+    },
+    {
+     "size": "18 to 27 inches total length",
+     "bag": "1 per person, 2 per boat"
+    }
+   ]
+  },
+  "Speckled trout": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+   "rules": [
+    {
+     "in": [
+      "irl"
+     ],
+     "size": "15 to 19 inches total length, none over 19",
+     "bag": "2 per person",
+     "closed": [
+      [
+       "11-01",
+       "12-31"
+      ]
+     ]
+    },
+    {
+     "in": [
+      "ne"
+     ],
+     "size": "15 to 19 inches total length, none over 19",
+     "bag": "3 per person"
+    },
+    {
+     "in": [
+      "ph"
+     ],
+     "size": "15 to 19 inches total length. One over 19 per boat, or per person from shore",
+     "bag": "3 per person",
+     "closed": [
+      [
+       "02-01",
+       "02-29"
+      ]
+     ]
+    },
+    {
+     "in": [
+      "bb"
+     ],
+     "size": "15 to 19 inches total length. One over 19 per boat, or per person from shore",
+     "bag": "5 per person"
+    },
+    {
+     "size": "15 to 19 inches total length. One over 19 per boat, or per person from shore",
+     "bag": "3 per person"
+    }
+   ]
+  },
+  "Flounder": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/flounder/",
+   "rules": [
+    {
+     "size": "14 inches or longer, total length",
+     "bag": "5 per person",
+     "closed": [
+      [
+       "10-15",
+       "11-30"
+      ]
+     ]
+    }
+   ]
+  },
+  "Sheepshead": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+   "rules": [
+    {
+     "size": "12 inches or longer, total length",
+     "bag": "8 per person, and no more than 50 per boat in March and April"
+    }
+   ]
+  },
+  "Black drum": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/black-drum/",
+   "rules": [
+    {
+     "size": "14 to 24 inches. One may be over 24",
+     "bag": "5 per person"
+    }
+   ]
+  },
+  "Whiting": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/unregulated/",
+   "rules": [
+    {
+     "size": "No size limit",
+     "bag": "2 fish or 100 pounds per person, whichever is more"
+    }
+   ]
+  },
+  "Jack crevalle": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/unregulated/",
+   "rules": [
+    {
+     "size": "No size limit",
+     "bag": "2 fish or 100 pounds per person, whichever is more"
+    }
+   ]
+  },
+  "Pompano": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+   "rules": [
+    {
+     "size": "11 inches or longer, fork length",
+     "bag": "6 per person"
+    }
+   ]
+  },
+  "Permit": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+   "rules": [
+    {
+     "in": [
+      "spz"
+     ],
+     "size": "22 inches or longer, fork length",
+     "bag": "1 per person, 2 per boat",
+     "closed": [
+      [
+       "04-01",
+       "07-31"
+      ]
+     ],
+     "note": "These are the Special Permit Zone rules, south of Cape Florida."
+    },
+    {
+     "size": "11 to 22 inches, fork length. One may be over 22",
+     "bag": "2 per person, with no more than 2 over 22 inches per boat"
+    }
+   ]
+  },
+  "Bluefish": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/bluefish/",
+   "rules": [
+    {
+     "in": [
+      "keys",
+      "gulf"
+     ],
+     "size": "12 inches or longer, fork length",
+     "bag": "10 per person"
+    },
+    {
+     "size": "12 inches or longer, fork length",
+     "bag": "3 per person"
+    }
+   ]
+  },
+  "Tarpon": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/tarpon/",
+   "rules": [
+    {
+     "release": 1,
+     "note": "Keep tarpon over 40 inches in the water. A tag is needed to keep one for a record claim."
+    }
+   ]
+  },
+  "Bonefish": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/bonefish/",
+   "rules": [
+    {
+     "release": 1
+    }
+   ]
+  },
+  "Snook": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+   "rules": [
+    {
+     "in": [
+      "ne",
+      "irl",
+      "se"
+     ],
+     "size": "28 to 32 inches total length",
+     "bag": "1 per person",
+     "closed": [
+      [
+       "12-15",
+       "01-31"
+      ],
+      [
+       "06-01",
+       "08-31"
+      ]
+     ],
+     "note": "A snook permit is needed to keep one."
+    },
+    {
+     "in": [
+      "ch",
+      "sw"
+     ],
+     "size": "28 to 33 inches total length",
+     "bag": "1 per person",
+     "closed": [
+      [
+       "12-01",
+       "02-29"
+      ],
+      [
+       "05-01",
+       "09-30"
+      ]
+     ],
+     "note": "A snook permit is needed to keep one."
+    },
+    {
+     "size": "28 to 33 inches total length",
+     "bag": "1 per person",
+     "closed": [
+      [
+       "12-01",
+       "02-29"
+      ],
+      [
+       "05-01",
+       "08-31"
+      ]
+     ],
+     "note": "A snook permit is needed to keep one."
+    }
+   ]
+  },
+  "Spanish mackerel": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+   "rules": [
+    {
+     "size": "12 inches or longer, fork length",
+     "bag": "15 per person"
+    }
+   ]
+  },
+  "King mackerel": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/king-mackerel/",
+   "rules": [
+    {
+     "in": [
+      "keys",
+      "gulf"
+     ],
+     "size": "24 inches or longer, fork length",
+     "bag": "3 per person"
+    },
+    {
+     "size": "24 inches or longer, fork length",
+     "bag": "2 per person"
+    }
+   ]
+  },
+  "Cobia": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+   "rules": [
+    {
+     "size": "36 inches or longer, fork length",
+     "bag": "1 per person or 2 per boat, whichever is less"
+    }
+   ]
+  },
+  "Mahi-mahi": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/dolphinfish/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "20 inches or longer, fork length",
+     "bag": "5 per person or 30 per boat, whichever is less"
+    },
+    {
+     "size": "No size limit",
+     "bag": "10 per person or 60 per boat, whichever is less"
+    }
+   ]
+  },
+  "Wahoo": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/wahoo/",
+   "rules": [
+    {
+     "size": "No size limit",
+     "bag": "2 per person"
+    }
+   ]
+  },
+  "Black sea bass": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/black-sea-bass/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "13 inches or longer, total length",
+     "bag": "7 per person"
+    },
+    {
+     "size": "10 inches or longer, total length",
+     "bag": "100 pounds per person"
+    }
+   ]
+  },
+  "Triggerfish": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/triggerfish/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "12 inches or longer, fork length",
+     "bag": "10 per person"
+    },
+    {
+     "size": "15 inches or longer, fork length",
+     "bag": "1 per person",
+     "closed": [
+      [
+       "01-01",
+       "02-29"
+      ],
+      [
+       "06-01",
+       "07-31"
+      ]
+     ],
+     "note": "Federal waters can close early."
+    }
+   ]
+  },
+  "Greater amberjack": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/amberjack/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "28 inches or longer, fork length",
+     "bag": "1 per person",
+     "closed": [
+      [
+       "04-01",
+       "04-30"
+      ]
+     ]
+    },
+    {
+     "size": "34 inches or longer, fork length",
+     "bag": "1 per person",
+     "open": [
+      [
+       "2026-09-01",
+       "2026-10-13"
+      ]
+     ],
+     "known": "2026-12-31"
+    }
+   ]
+  },
+  "Sailfish": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+   "rules": [
+    {
+     "size": "63 inches or longer, lower jaw to fork",
+     "bag": "1 billfish per person",
+     "note": "Federal waters need an HMS Angling Permit. Any fish kept must be reported to NOAA within 24 hours."
+    }
+   ]
+  },
+  "Blackfin tuna": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/billfish-tuna/",
+   "rules": [
+    {
+     "size": "No size limit",
+     "bag": "2 per person or 10 per boat, whichever is greater"
+    }
+   ]
+  },
+  "Yellowfin tuna": {
+   "url": "https://www.fisheries.noaa.gov/atlantic-highly-migratory-species/recreational-atlantic-bigeye-albacore-yellowfin-and-skipjack-tuna",
+   "rules": [
+    {
+     "size": "27 inches or longer, curved fork length",
+     "bag": "3 per person",
+     "note": "A federal HMS Angling Permit is required."
+    }
+   ]
+  },
+  "Vermilion snapper": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "12 inches or longer, total length",
+     "bag": "5 per person"
+    },
+    {
+     "size": "10 inches or longer, total length",
+     "bag": "10 per person"
+    }
+   ]
+  },
+  "Mangrove snapper": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+   "rules": [
+    {
+     "size": "State waters 10 inches or longer, federal 12, total length",
+     "bag": "State waters 5 per person, federal 10, within a 10-snapper total"
+    }
+   ]
+  },
+  "Yellowtail snapper": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+   "rules": [
+    {
+     "size": "12 inches or longer, total length",
+     "bag": "10 per person, within a 10-snapper total"
+    }
+   ]
+  },
+  "Red snapper": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "No size limit",
+     "bag": "1 per person",
+     "open": [],
+     "known": "2027-09-20",
+     "note": "In December 2026, only approved participants in the state’s special permit program may keep one."
+    },
+    {
+     "size": "16 inches or longer, total length",
+     "bag": "2 per person",
+     "open": [
+      [
+       "2026-12-01",
+       "2027-01-04"
+      ]
+     ],
+     "known": "2027-01-04",
+     "note": "These dates are for private boats."
+    }
+   ]
+  },
+  "Gag grouper": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "24 inches or longer, total length",
+     "bag": "1 gag or black per person, 2 per boat",
+     "closed": [
+      [
+       "08-02",
+       "04-30"
+      ]
+     ]
+    },
+    {
+     "size": "24 inches or longer, total length",
+     "bag": "2 per person",
+     "open": [],
+     "known": "2027-08-31"
+    }
+   ]
+  },
+  "Red grouper": {
+   "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+   "rules": [
+    {
+     "in": [
+      "atl"
+     ],
+     "size": "20 inches or longer, total length",
+     "bag": "3 per person, within a 3-grouper total",
+     "closed": [
+      [
+       "01-01",
+       "04-30"
+      ]
+     ]
+    },
+    {
+     "size": "20 inches or longer, total length",
+     "bag": "2 per person, within a 4-grouper total",
+     "note": "Some offshore areas are closed."
+    }
+   ]
+  },
+  "Largemouth bass": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "No minimum. Only one may be 16 inches or longer",
+     "bag": "5 black bass per person"
+    }
+   ]
+  },
+  "Black crappie": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "None statewide. Some lakes, including Okeechobee and Talquin, require 10 inches",
+     "bag": "25 per person"
+    }
+   ]
+  },
+  "Bluegill": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "No statewide size limit",
+     "bag": "50 panfish per person, all kinds combined"
+    }
+   ]
+  },
+  "Redear sunfish": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "No statewide size limit",
+     "bag": "50 panfish per person, all kinds combined"
+    }
+   ]
+  },
+  "Channel catfish": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "No statewide size limit",
+     "bag": "No statewide bag limit",
+     "note": "Some lakes and managed areas set their own."
+    }
+   ]
+  },
+  "Bowfin": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "No statewide size limit",
+     "bag": "No statewide bag limit",
+     "note": "Some lakes and managed areas set their own."
+    }
+   ]
+  },
+  "Chain pickerel": {
+   "url": "https://myfwc.com/fishing/freshwater/regulations/general/",
+   "rules": [
+    {
+     "size": "No statewide size limit",
+     "bag": "No statewide bag limit",
+     "note": "Some lakes and managed areas set their own."
+    }
+   ]
+  }
+ }
+}
