@@ -28,6 +28,7 @@ label{display:block;font-size:14px;font-weight:500}label>*{margin-top:4px;font-w
 <style>
 header{background:var(--sea);color:#fff;padding:22px 0}header h1{font-size:34px;margin-bottom:14px}
 form.top{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;max-width:640px}form.top .go{width:auto;padding:8px 20px}
+header{position:relative;overflow:hidden;padding-bottom:74px!important}header .wrap{position:relative}#scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px}#favs button{background:rgba(5,58,73,.82)!important}#favs button[aria-pressed=true]{background:#fff!important}
 header input,header select{background:#fff;color:#08303b;border-color:#fff;color-scheme:light}
 header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 .modes{display:grid;grid-template-columns:repeat(5,auto);gap:0;border:1px solid #fff;border-radius:6px;overflow:hidden;margin:12px 0 0;padding:0}
@@ -35,10 +36,10 @@ header .go{background:var(--hot);border-color:var(--hot);color:#1d0700}
 .modes span{display:block;margin:0;padding:10px 2px;font-weight:600}.modes input:checked+span{background:#fff;color:#075063}.modes input:focus-visible+span{outline:3px solid var(--hot);outline-offset:-3px}
 @media(max-width:480px){.modes label{font-size:15px}}
 #favs{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 0;margin:9px -3px 0}#favs button{flex:none;width:auto;background:transparent;border-color:#8fc3cf;color:#fff;font-weight:500}#favs [aria-pressed=true]{background:#fff;color:#075063}
-h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:nowrap}.modes{max-width:640px}@media(max-width:700px){header{padding:14px 0 16px}header h1{font-size:24px;margin-bottom:10px}}
+h1 small{font:500 16px Barlow,system-ui,sans-serif;margin-left:8px;white-space:nowrap}.modes{max-width:640px;background:rgba(7,80,99,.88)}@media(max-width:700px){header{padding:14px 0 16px}header h1{font-size:24px;margin-bottom:10px}}
 .extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:end}.extra label{flex:1 1 130px;max-width:260px}.extra:not(:has(label:not([hidden]))){display:none}
 </style>
-<header><div class="wrap">
+<header><svg id="scene" viewBox="0 0 1600 190" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg><div class="wrap">
 <h1>FishOrSkip <small>Fishing forecast</small></h1>
 <div id="verdict" hidden><div class="num" id="score"></div><div><p id="ask"></p><h2 id="word"></h2><p id="say"></p></div></div>
 <form class="top" id="form"><label>Location<input id="place" autocomplete="off" enterkeyhint="search" placeholder="Town, beach or ZIP code" required></label><button class="go" id="go">Check</button></form>
@@ -652,7 +653,7 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 function point(m=mode()){if(m!='offshore')return place;const d=+$('miles').value/69.05,b=$('head').value*R;return{...place,lat:+(place.lat+d*Math.cos(b)).toFixed(4),lng:+(place.lng+d*Math.sin(b)/Math.cos(place.lat*R)).toFixed(4)}}
 /* Too late for a trip today means the answer is for tomorrow */
 const tooLate=()=>Math.ceil((Date.now()-midnight(iso(new Date()),place.tz))/36e5+(mode()=='offshore'?$('miles').value/25:0))>TO-2;
-async function load(){if(!place||!mode())return;const id=++run,now=iso(new Date());if(shown&&shown<now)shown=null;const late=!shown&&tooLate(),date=shown||(late?addD(now,1):now),from=FROM,to=TO,m=mode();
+async function load(){scene(mode());if(!place||!mode())return;const id=++run,now=iso(new Date());if(shown&&shown<now)shown=null;const late=!shown&&tooLate(),date=shown||(late?addD(now,1):now),from=FROM,to=TO,m=mode();
  document.querySelectorAll('.off').forEach(e=>e.hidden=m!='offshore');$('stL').hidden=m=='lake';bar();store.set('fishplace',place);store.set('fishprefs',{mode:m,miles:$('miles').value,head:$('head').value});
  $('verdict').hidden=false;$('score').textContent='\u2026';$('score').className='num n';$('ask').textContent=askFor(date);$('word').textContent='Checking';$('say').textContent=short(place.name)+', '+m;
  say('Getting tides, weather and seas for '+place.name+'…');for(const i of['out1','chart','out2'])$(i).toggleAttribute('hidden',true);
@@ -674,6 +675,35 @@ function hours(r){const L=LIMIT[S.mode],hs=r.H.slice(S.from,S.to),now=S.date==is
  $('hrs').innerHTML=`<table><thead><tr><th></th>${hs.map(x=>`<th scope="col" class="${c(x)} ${x.h>=b.s&&x.h<b.e?'best':''}">${hr(x.h)}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Overall</th>${hs.map(x=>{const q=v(x);return`<td class="c ${q==null?'n':tone(q)} ${c(x)}">${q??'–'}</td>`}).join('')}</tr>`+R('Bite',x=>Math.round(x.bite))+R('Conditions',x=>x.cond==null?'–':Math.round(x.cond))+R('Wind mph',x=>x.wind==null?'–':compass(x.dir??0)+' '+Math.round(x.wind))+R('Gusts',x=>x.gust==null?'–':Math.round(x.gust))+(L.sea?R('Seas ft',x=>x.sea==null?'–':x.sea.toFixed(1)):'')+R('Rain',x=>x.rain==null?'–':x.rain+'%')+'</tbody></table>';
  const cells=$('hrs').querySelectorAll('thead th'),i=Math.max(0,(now>S.from?Math.floor(now):S.from)-S.from);$('hrs').scrollLeft=i?cells[i+1]?.offsetLeft-90:0;
  $('upd').textContent=S.at?'Updated '+S.at.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'.':''}
+/* Header scenes, one for each type of fishing. The right-hand 390 units are what a phone shows. */
+const scene=(()=>{const D='#04303c',M='#0a4a5b',W='#e9f5f6',O='#ff5a1f';
+ const man=(x,y,k=1,to='',shirt=O)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-5-26-8 0h6l3-17 4 17h6L6-26z" fill="${D}"/><path d="M-6-45Q0-49 6-45L7-24H-6z" fill="${shirt}"/><path d="M4-42-5-33-15-37" fill="none" stroke="${shirt}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-1" cy="-52" r="5" fill="#d9a066"/><path d="M-11-53.500H5A6 6 0 0 0-6.500-55z" fill="${W}"/><path d="M-9-32Q-38-58-62-84" fill="none" stroke="${D}" stroke-width="2.200" stroke-linecap="round"/>${to?`<path d="M-62-84${to}" fill="none" stroke="${W}" stroke-width=".9" opacity=".85"/>`:''}</g>`;
+ const gull=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M-10-3Q-5-8 0 0 5-8 10-3" fill="none" stroke="${W}" stroke-width="1.800" stroke-linecap="round"/>`;
+ const waves=(y,a,L,c,o=1)=>{let d=`M0 ${y}`;for(let x=0;x<1600;x+=L)d+=`q${L/4}-${a} ${L/2} 0t${L/2} 0`;return`<path d="${d}V190H0z" fill="${c}" opacity="${o}"/>`};
+ const foam=(y,a,L,o)=>{let d=`M0 ${y}`;for(let x=0;x<1600;x+=L)d+=`q${L/4}-${a} ${L/2} 0t${L/2} 0`;return`<path d="${d}" fill="none" stroke="${W}" stroke-width="2.500" opacity="${o}"/>`};
+ const sky=(h,sx,c='#ff9e6b')=>`<defs><linearGradient id="hs" x2="0" y2="1"><stop stop-color="#075063" stop-opacity="0"/><stop offset=".55" stop-color="#2b8296"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="1600" height="${h+4}" fill="url(#hs)"/><circle cx="${sx}" cy="${h}" r="24" fill="#ffe2a0"/>`;
+ const grass=(x,y,n,k,c)=>{let d='';for(let i=0;i<n;i++){const X=x+i*5*k,H=(17+(i*7%5)*4)*k,b=((i*5%7)-3)*2;d+=`M${X} ${y}q${b/3}-${H/2} ${b}-${H}q0 ${H/2} ${2.400*k-b} ${H}`}return`<path d="${d}" fill="${c}"/>`};
+ const pine=(x,y,k)=>`<path d="M${x-2*k} ${y}l1-${34*k}q-${14*k} 2-${15*k}-${8*k}q${6*k}-${7*k} ${9*k}-${7*k}q1-${10*k} ${9*k}-${10*k}t${9*k} ${10*k}q${9*k} 0 ${9*k} ${8*k}q-2 ${8*k}-${15*k} ${7*k}l1 ${34*k}z" fill="${M}"/>`;
+ const S={
+ beach:()=>sky(104,1424)+gull(1500,70)+gull(1478,84,.7)+gull(900,60)+gull(640,82,.8)+waves(106,2,90,'#168299')+foam(116,3,120,.55)+foam(127,4,160,.75)+foam(138,4,200,.95)
+  +`<path d="M0 158Q500 138 1000 148T1600 140V190H0z" fill="#e3c592"/><path d="M0 158Q500 138 1000 148T1600 140v6Q1300 158 1000 154T0 165z" fill="#b99563"/>`
+  +man(1545,170,1.050,'Q-105-40-150-42')+`<path d="M1484 176l-7-74" stroke="${D}" stroke-width="2.200"/><path d="M1477 102Q1440 112 1400 128" stroke="${W}" stroke-width=".9" fill="none" opacity=".85"/><path d="M1564 156h18l-3 18h-12z" fill="${W}"/><path d="M1564 156q9-14 18 0" fill="none" stroke="${D}" stroke-width="1.500"/>`
+  +man(760,172,1,'Q-105-40-150-42','#f2b705')+`<path d="M700 178l-7-74" stroke="${D}" stroke-width="2.200"/>`,
+ pier:()=>{let p='';for(let x=1420;x<1600;x+=44)p+=`<path d="M${x} 122h7v68h-7z"/>`;let q='';for(let x=1408;x<1600;x+=16)q+=`M${x} 116v-17`;
+  return sky(128,1412)+gull(1385,78,.9)+gull(1000,64)+gull(700,90,.8)+waves(130,3,110,'#168299')+foam(146,4,150,.4)+`<g fill="${D}">${p}<path d="M1420 150l44-22 44 22 44-22 44 22v4l-44-22-44 22-44-22-44 22z" opacity=".8"/><path d="M1400 115h200v9h-200z"/></g>`
+  +man(1468,116,1,'Q-66-20-68 48')+man(1562,116,.95,'','#f2b705')+`<path d="${q}M1406 99h194" stroke="${D}" stroke-width="2.500" fill="none"/>`+waves(164,4,140,'#0f6a80',.85)+foam(166,4,140,.35)},
+ inshore:()=>sky(112,1500)+`<path d="M0 113Q200 98 420 108T900 104t420 5 280-6v14H0z" fill="${M}"/>`+gull(1395,76,.8)+gull(820,70)+waves(116,1,200,'#168299')+foam(134,1,260,.25)
+  +`<path d="M1404 146h152q8 0 8-9l2-5h-26l-6 4h-100q-22 0-30 10z" fill="${W}"/><path d="M1408 147h152l-6 7H1424z" fill="${D}"/><path d="M1531 132v-25h24v25M1531 107l24 25M1555 107l-24 25" stroke="${D}" stroke-width="2" fill="none"/><path d="M1526 104h34v4h-34z" fill="${D}"/><path d="M1564 128h9v20h-6z" fill="${D}"/>`
+  +man(1448,138,.95,'Q-85-30-96 56')+`<path d="M1590 78L1530 172" stroke="${D}" stroke-width="2"/><g transform="translate(1543 105) scale(.85)"><path d="M-5-26-8 0h6l3-17 4 17h6L6-26z" fill="${D}"/><path d="M-6-45Q0-49 6-45L7-24H-6z" fill="#f2b705"/><path d="M4-42l12 8 12 4" fill="none" stroke="#f2b705" stroke-width="4.500" stroke-linecap="round"/><circle cx="0" cy="-52" r="5" fill="#d9a066"/><path d="M-11-53.500H5A6 6 0 0 0-6.500-55z" fill="${W}"/></g>`
+  +grass(1200,186,17,1.100,'#7f9a3c')+grass(1500,190,24,1.050,'#5f7d2e')+grass(1560,190,12,1.500,'#7f9a3c')+grass(300,188,50,1.300,'#7f9a3c')+grass(760,190,40,1.100,'#5f7d2e'),
+ offshore:()=>sky(112,1330)+gull(1420,66)+gull(1396,80,.7)+gull(900,70)+waves(114,5,190,'#168299')+foam(122,5,190,.3)
+  +`<g transform="translate(1428 142) rotate(-3)"><path d="M-6-18Q60-14 148-14l-6 26H22Q4 4-6-18z" fill="${W}"/><path d="M4-4Q60 0 145 0l-3 12H22Q10 6 4-4z" fill="${D}"/><path d="M66-15v-46M106-15v-46" stroke="${D}" stroke-width="2.500"/><path d="M54-66h64v5H54z" fill="${W}"/><path d="M72-34h22v20H72z" fill="${W}"/><path d="M70-37l12-13h9v13z" fill="#8fdbe6"/><path d="M146-22h11v26h-9z" fill="${D}"/><path d="M66-62L18-98M112-62l44-38M118-64l10-26M108-64l4-28" stroke="${D}" stroke-width="1.800"/><path d="M156-100Q196-60 230-6M18-98Q-20-60-60-4" stroke="${W}" stroke-width=".8" fill="none" opacity=".7"/></g>`
+  +waves(152,8,230,'#0f6a80')+foam(152,8,230,.6)
+  +`<g transform="translate(1304 146) rotate(-28) scale(.72)"><path d="M-34 0Q-8-12 22-3l24 1-24 5Q-6 11-34 0l-14-13 5 13-7 12z" fill="${D}"/><path d="M-16-6Q-8-28 14-24L18-4z" fill="#8fdbe6"/></g><path d="M1272 166q9-14 18 0M1262 168q-4-9 5-12" stroke="${W}" stroke-width="2" fill="none"/>`+waves(172,7,300,'#0a5668'),
+ lake:()=>sky(110,1412,'#ffb98a')+[1210,1246,1290,1436,1480,1530,1570,40,110,190,420,520,640,860,930,1020].map((x,i)=>pine(x,114,.75+(i*3%5)*.13)).join('')+`<path d="M0 110q400-7 800 0t800-2v12H0z" fill="${M}"/>`+waves(118,.6,260,'#23788c')+foam(136,.8,300,.22)+foam(160,.8,220,.16)
+  +`<path d="M1404 141Q1470 146 1570 142l-6 15H1432q-20-4-28-16z" fill="${O}"/><path d="M1414 149q70 4 154 1l-4 7H1432q-12-2-18-8z" fill="${D}"/><path d="M1496 143v-12h13v12M1528 143v-14h13v14" fill="${D}"/><path d="M1568 134h10v24h-7z" fill="${D}"/>`
+  +man(1452,144,.95,'Q-85-30-94 50',W)+[[1236,176],[1276,184],[1330,178],[1490,182],[1545,176],[1584,184],[600,178],[650,184],[980,178]].map(([x,y])=>`<path d="M${x-15} ${y}a15 4.500 0 1 0 15-4.500l-1 4z" fill="#7f9a3c"/>`).join('')+`<circle cx="1333" cy="173" r="3.500" fill="#fff"/><circle cx="1547" cy="171" r="3.500" fill="#fff"/>`+grass(1212,190,8,1.300,'#5f7d2e')+grass(1570,192,8,1.700,'#5f7d2e')};
+ return m=>{const e=$('scene');if(e.dataset.m===(m||''))return;e.dataset.m=m||'';e.innerHTML=S[m]?S[m]():sky(128,1420)+waves(130,4,160,'#168299')+foam(146,4,200,.4)+waves(164,5,220,'#0f6a80')}})();
 /* Favorite spots */
 const favs=()=>{const l=store.get('fishfavs',[]);return Array.isArray(l)?l:[]},cap1=x=>x[0].toUpperCase()+x.slice(1),short=n=>n.replace(/ \(.*/,'').split(',')[0].replace(/^Saint /,'St. ');
 const isFav=f=>f.name==place.name&&f.lat==place.lat&&f.mode==mode()&&(f.mode!='offshore'||f.miles==$('miles').value&&f.head==$('head').value);
@@ -772,7 +802,7 @@ $('place').onfocus=()=>setTimeout(()=>$('place').select(),0);
 /* A new place always starts on today. Suggested spots keep the day being viewed. */
 function setPlace(p,keep){myStation={};if(!keep)shown=null;place={...p,ok:true};$('place').value=p.name;$('head').value=guess(p)}
 $('pick').onchange=()=>{setPlace($('pick').list_[$('pick').value]);load()};
-$('modes').onchange=()=>{const q=$('place').value.trim();if(q&&q!=place?.name)$('form').requestSubmit();else if(place){$('place').value=place.name;load()}else say('Now enter where you\u2019re fishing.')};$('station').onchange=()=>{myStation[group(mode())]=$('station').value;load()};for(const i of['miles','head'])$(i).onchange=()=>load();
+$('modes').onchange=()=>{scene(mode());const q=$('place').value.trim();if(q&&q!=place?.name)$('form').requestSubmit();else if(place){$('place').value=place.name;load()}else say('Now enter where you\u2019re fishing.')};$('station').onchange=()=>{myStation[group(mode())]=$('station').value;load()};for(const i of['miles','head'])$(i).onchange=()=>load();
 $('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.day){shown=d.day;load();scrollTo(0,0)}else if(d.ty){$('m-'+d.ty).checked=true;load();scrollTo(0,0)}else if(d.sp){const x=SPOTS[d.sp];setPlace({name:x[0],lat:x[1],lng:x[2],tz:'America/New_York'},1);$('pickL').hidden=true;load();scrollTo(0,0)}else if(d.more)$('tg').scrollIntoView()};
 /* Menu: reports go to the Florida summaries when there are any, otherwise to the report links */
 $('menu').onclick=e=>{const k=e.target.closest('button')?.dataset.go;if(!k)return;const t=$(k=='rep'?($('rpS').hidden?'linkS':'rpS'):k);t.tabIndex=-1;t.style.outline='none';t.focus({preventScroll:true});t.scrollIntoView()};
@@ -786,6 +816,6 @@ $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n)||!n.every(q=>q.id&&/^\d{4}-\d\d-\d\d$/.test(q.date)&&isFinite(q.rate)&&isFinite(q.lat)&&isFinite(q.lng)&&WEIGHT[q.mode]))throw 0;const m=new Map([...logs(),...n].map(q=>[q.id,q]));store.set('fishlog',[...m.values()]);$('logmsg').textContent='Log restored.';render()}catch{$('logmsg').textContent='That file isn\u2019t a fishing log backup.'}e.target.value=''};
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
-if(place)load();else say('Enter where you\u2019re fishing and tap a type. You\u2019ll get today\u2019s score.');
+scene(mode());if(place)load();else say('Enter where you\u2019re fishing and tap a type. You\u2019ll get today\u2019s score.');
 }
 </script></body></html>
