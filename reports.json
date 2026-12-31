@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "items": [
   {
    "region": "ne",
@@ -8,12 +8,13 @@
    ],
    "fish": [
     "Sheepshead",
+    "Black drum",
     "Redfish",
-    "Black drum"
+    "Speckled trout"
    ],
-   "from": "2026-12-26",
-   "date": "2026-12-29",
-   "text": "St. Augustine charters mostly found sheepshead, with redfish and black drum mixed in. No baits were named.",
+   "from": "2026-12-28",
+   "date": "2026-12-30",
+   "text": "St. Augustine trips found sheepshead, black drum, redfish and trout. Port Orange boats did well on black drum and sheepshead and released many of them. No baits were named.",
    "source": "FishingBooker",
    "url": "https://fishingbooker.com/reports/destination/us/flagler-county"
   },
@@ -24,12 +25,14 @@
    ],
    "fish": [
     "Wahoo",
-    "Blackfin tuna"
+    "Blackfin tuna",
+    "Triggerfish",
+    "Mutton snapper"
    ],
    "date": "2026-12-28",
-   "text": "A St. Augustine captain logged both on an offshore trip.",
+   "text": "A St. Augustine captain reported a strong wahoo bite with blackfin tuna mixed in. Bottom fishing in about 120 ft gave triggerfish and mutton snapper. He says red snapper season closes December 31, then it is release only.",
    "source": "FishingBooker",
-   "url": "https://fishingbooker.com/reports/destination/us/flagler-county"
+   "url": "https://fishingbooker.com/reports/view/136051"
   },
   {
    "region": "sc",
@@ -37,12 +40,29 @@
     "inshore"
    ],
    "fish": [
+    "Sheepshead",
     "Redfish",
-    "Sheepshead"
+    "Black drum"
    ],
    "from": "2026-12-26",
-   "date": "2026-12-29",
-   "text": "Several redfish trips out of Cocoa Beach, including one that did well on live bait. Melbourne-area trips found sheepshead.",
+   "date": "2026-12-30",
+   "text": "Melbourne trips found plenty of sheepshead, plus some big redfish. Redfish were also caught around Cocoa Beach, and redfish and black drum near Titusville. No baits were named.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/destination/us/space-coast"
+  },
+  {
+   "region": "sc",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Spanish mackerel",
+    "Bluefish",
+    "Sheepshead"
+   ],
+   "from": "2026-12-29",
+   "date": "2026-12-30",
+   "text": "Boats out of Port Canaveral and Cape Canaveral caught Spanish mackerel, with some bluefish and sheepshead. No baits were named.",
    "source": "FishingBooker",
    "url": "https://fishingbooker.com/reports/destination/us/space-coast"
   },
@@ -54,9 +74,9 @@
    "fish": [
     "Largemouth bass"
    ],
-   "from": "2026-12-21",
-   "date": "2026-12-28",
-   "text": "Bass trips were logged at Headwaters Lake and Stick Marsh near Fellsmere.",
+   "from": "2026-12-28",
+   "date": "2026-12-29",
+   "text": "One Headwaters Lake trip near Fellsmere reported 54 bass. Stick Marsh gave up good bass the day before.",
    "source": "FishingBooker",
    "url": "https://fishingbooker.com/reports/destination/us/space-coast"
   },
@@ -74,6 +94,19 @@
    "text": "A Clewiston guide called the crappie fishing outstanding. Bass were caught too, including one of about 7.5 lb on a tough, rainy day.",
    "source": "FishingBooker",
    "url": "https://fishingbooker.com/reports/destination/us/FL/clewiston"
+  },
+  {
+   "region": "se",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Mahi-mahi"
+   ],
+   "date": "2026-12-31",
+   "text": "A Miami Beach boat caught mahi-mahi on a windy day. No bait was named.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/view/136204"
   },
   {
    "region": "se",
@@ -102,6 +135,23 @@
    "text": "An Islamorada boat found both in a cold wind, along with little tunny.",
    "source": "FishingBooker",
    "url": "https://fishingbooker.com/reports/destination/us/FL"
+  },
+  {
+   "region": "ke",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Sailfish",
+    "King mackerel",
+    "Lane snapper",
+    "Yellowtail snapper"
+   ],
+   "from": "2026-12-20",
+   "date": "2026-12-27",
+   "text": "Islamorada boats had a good sailfish bite behind the front, including eight on one trip. King mackerel were steady, and patch reefs gave limits of lane snapper. Some sailfish were released.",
+   "source": "Bud n' Mary's Marina, via The Hull Truth",
+   "url": "https://www.thehulltruth.com/florida-georgia/1406079-december-2026-fishing-report-week-4-later-edition-dec-20o27.html"
   },
   {
    "region": "ke",
@@ -164,14 +214,59 @@
     "inshore"
    ],
    "fish": [
+    "Silver trout",
+    "Whiting",
     "Sheepshead",
-    "Speckled trout",
     "Redfish"
    ],
-   "date": "2026-12-23",
-   "text": "Sheepshead were on dock and bridge pilings from St. Pete to the Gandy, best on live fiddler crabs, then shrimp. Trout were over grass in about 5 ft, on soft plastics or shrimp under a popping cork. Redfish were along mangroves and warm mud flats.",
+   "date": "2026-12-30",
+   "text": "Silver trout and whiting were thick near the bottom in 8 to 10 ft canals and channels, on shrimp or small jigs. Sheepshead were on docks and bridges, best on live fiddler crabs. Redfish followed mullet schools and took shrimp.",
    "source": "Tampa Bay Beacons",
-   "url": "https://www.tampabaybeacons.com/2026/12/23/the-tampa-bay-fishin-report/"
+   "url": "https://www.tampabaybeacons.com/2026/12/30/the-tampa-bay-fishin-report/"
+  },
+  {
+   "region": "tb",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Redfish",
+    "Black drum",
+    "Speckled trout",
+    "Sheepshead"
+   ],
+   "date": "2026-12-30",
+   "text": "In Pasco and North Pinellas, redfish and black drum were in creeks and backwaters, with drum taking shrimp. Trout were in deep backwater holes and on grass near the Anclote River. Snook is reported out of season, so release them.",
+   "source": "Tampa Bay Beacons",
+   "url": "https://www.tampabaybeacons.com/2026/12/30/the-pasco-north-pinellas-fishin-report/"
+  },
+  {
+   "region": "tb",
+   "modes": [
+    "offshore"
+   ],
+   "fish": [
+    "Hogfish"
+   ],
+   "date": "2026-12-30",
+   "text": "Hogfish were the main catch, with many limits reported from rocky bottom in 50 to 60 ft on live shrimp. Boats north of Clearwater found them in 35 to 55 ft.",
+   "source": "Tampa Bay Beacons",
+   "url": "https://www.tampabaybeacons.com/2026/12/30/the-tampa-bay-fishin-report/"
+  },
+  {
+   "region": "nc",
+   "modes": [
+    "inshore"
+   ],
+   "fish": [
+    "Speckled trout",
+    "Flounder",
+    "Redfish"
+   ],
+   "date": "2026-12-30",
+   "text": "A Steinhatchee skiff trip found plenty of trout and released a 22-inch fish. It also had a couple of nice flounder and a few undersized redfish. No bait was named.",
+   "source": "FishingBooker",
+   "url": "https://fishingbooker.com/reports/view/136168"
   },
   {
    "region": "nc",
@@ -185,6 +280,19 @@
    "text": "A Crystal River trip caught sheepshead in tough conditions.",
    "source": "FishingBooker",
    "url": "https://fishingbooker.com/reports/destination/us/FL"
+  },
+  {
+   "region": "ph",
+   "modes": [
+    "pier"
+   ],
+   "fish": [
+    "Whiting"
+   ],
+   "date": "2026-12-30",
+   "text": "Whiting were caught at Navarre Beach Pier. The water was down to 64°F and clearing the next morning.",
+   "source": "Navarre Newspaper",
+   "url": "https://navarrenewspaper.com/navarre-fishing-report-thursday-13/"
   },
   {
    "region": "ph",
